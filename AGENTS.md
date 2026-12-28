@@ -60,9 +60,13 @@ introduce new colours or a second typeface without asking Victor.
 
 - The board always fits the screen: `#deck` sizes itself from its container (`deck.css`), and an
   e2e test checks four screen sizes. Never give cards a fixed size.
-- Movement answers the player: cards fly where they were sent, a held card lifts, a wrong move
-  shakes. The only unprompted animation is the wave when the game is won. All of it is switched
-  off by `prefers-reduced-motion`.
+- Movement answers the player: a card sent on its way rises, leans and lands (`use-flip.ts`; the
+  further it goes, the higher and longer), a held card lifts, a wrong move shakes, a card that
+  comes home glints, the score jumps. Many cards at once (the first deal, a new round) leave one
+  after the other. The only unprompted animation is the wave when the game is won. All of it is
+  switched off by `prefers-reduced-motion`.
+- A CSS animation that should end uses `backwards`, not `both` or `forwards`: a filled animation
+  never leaves `document.getAnimations()`, which the e2e tests wait on.
 - The card faces are SVGs in `src/assets/deck/`: Dmitry Fomin's "English pattern" deck from
   Wikimedia Commons (CC0), with its outline removed (the card itself is CSS, on `--paper`), pressed
   to 180 x 251 with `preserveAspectRatio="none"`, recoloured (`#df0000`, `#1156a1`, `#e2d200`) and
