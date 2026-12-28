@@ -76,6 +76,7 @@ properties; do not introduce new colours or a second typeface without asking Vic
   never leaves `document.getAnimations()`, which the e2e tests wait on.
 - The icons (`icon.tsx`) are line icons with round ends, stroke 2 on a 24 grid, to go with the
   typeface. No filled icons.
+- A placed card has a tint of felt and a watermark check; Victor found the tint alone too vague.
 - A gap that can be filled has a dashed straw outline; a locked one has a faded
   outline and a faint cross.
 - In a dialog the button to press next has `data-autofocus`.
