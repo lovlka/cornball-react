@@ -74,10 +74,7 @@ export function Nav({ topScore, onOpen }: Props) {
 
   return (
     <nav>
-      <div className="brand">
-        <Hat />
-        <span><FormattedMessage id="main.title" /></span>
-      </div>
+      <Hat />
       <ul>
         <NavItem id="newgame" action={() => store.newGame()} />
         <NavItem id="undomove" action={store.undo} disabled={!undo} />
