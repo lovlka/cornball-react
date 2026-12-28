@@ -15,10 +15,25 @@ function swap(deck: readonly Card[], { from, to }: Move): Card[] {
   return result;
 }
 
+/** A deal with nothing to move would cost the player a round for nothing, so those are dealt again. */
+const DEAL_ATTEMPTS = 100;
+
+function deal(state: GameState, positions: readonly number[]): GameState {
+  let dealt = state;
+  for (let attempt = 0; attempt < DEAL_ATTEMPTS; attempt += 1) {
+    const [deck, rng] = shufflePositions(state.deck, positions, dealt.rng);
+    dealt = evaluate({ ...state, deck, rng });
+    const status = getStatus(dealt);
+    if (status === 'playing' || status === 'won') {
+      break;
+    }
+  }
+  return dealt;
+}
+
 export function newGame(seed: number): GameState {
-  const cards = createDeck();
-  const [deck, rng] = shufflePositions(cards, cards.map((_, index) => index), seed);
-  return evaluate({ seed, rng, deck, round: 1, rounds: ROUNDS, moves: 0, score: 0, placed: 0, locked: 0, undo: null });
+  const deck = createDeck();
+  return deal({ seed, rng: seed, deck, round: 1, rounds: ROUNDS, moves: 0, score: 0, placed: 0, locked: 0, undo: null, before: null }, deck.map((_, index) => index));
 }
 
 export function reducer(state: GameState, action: GameAction): GameState {
@@ -32,8 +47,7 @@ export function reducer(state: GameState, action: GameAction): GameState {
       }
       // Placed cards stay; everything else, gaps included, is dealt again.
       const loose = state.deck.flatMap((card, index) => (card.roundPlaced === null ? [index] : []));
-      const [deck, rng] = shufflePositions(state.deck, loose, state.rng);
-      return evaluate({ ...state, deck, rng, round: state.round + 1, undo: null });
+      return deal({ ...state, round: state.round + 1, undo: null, before: null }, loose);
     }
 
     case 'move': {
@@ -41,15 +55,15 @@ export function reducer(state: GameState, action: GameAction): GameState {
       if (getStatus(state) !== 'playing' || !isLegalMove(state.deck, move)) {
         return state;
       }
-      return evaluate({ ...state, deck: swap(state.deck, move), moves: state.moves + 1, undo: move });
+      return evaluate({ ...state, deck: swap(state.deck, move), moves: state.moves + 1, undo: move, before: state.deck });
     }
 
     case 'undo':
-      if (!state.undo) {
+      if (!state.before) {
         return state;
       }
       // An undo costs a move, just like the move it takes back.
-      return evaluate({ ...state, deck: swap(state.deck, state.undo), moves: state.moves + 1, undo: null });
+      return evaluate({ ...state, deck: state.before, moves: state.moves + 1, undo: null, before: null });
 
     case 'load':
       return evaluate(action.state);

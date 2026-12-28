@@ -1,6 +1,6 @@
 import { randomSeed } from './random.ts';
 import { newGame, reducer } from './reducer.ts';
-import { findGap, getStatus } from './rules.ts';
+import { COLUMNS, TWO, findGap, getStatus } from './rules.ts';
 import type { GameAction, GameState } from './types.ts';
 
 export interface GameEvents {
@@ -64,7 +64,9 @@ export function createGameStore(events: GameEvents = {}, seed: number = randomSe
     move: (from, to) => dispatch({ type: 'move', from, to }),
     autoMove: (from) => {
       const card = state.deck[from];
-      const to = card ? findGap(state.deck, card) : -1;
+      // A two in the first column is where it belongs; sending it to another row would only cost a move.
+      const home = card?.value === TWO && from % COLUMNS === 0;
+      const to = card && !home ? findGap(state.deck, card) : -1;
       return to !== -1 && dispatch({ type: 'move', from, to });
     },
     undo: () => void dispatch({ type: 'undo' }),
