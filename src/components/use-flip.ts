@@ -188,6 +188,8 @@ export function useFlip(boardRef: RefObject<HTMLElement | null>, deck: readonly 
     // In a deal a loose card that happens to get its old slot back goes through the pile like the rest.
     if (flights.length > DEAL_FROM) {
       flights.push(...stayed);
+      // Dealt in the order of the board, row by row, whichever way a card got on the list.
+      flights.sort((one, other) => one.index - other.index);
     }
 
     if (flights.length > DEAL_FROM) {
