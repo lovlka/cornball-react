@@ -6,6 +6,8 @@ const en = {
   'nav.highscore': 'High score',
   'nav.statistics': 'Statistics',
   'nav.about': 'About',
+  'nav.mute': 'Turn sound off',
+  'nav.unmute': 'Turn sound on',
 
   'game.highscore': 'Best in {month}: {name}, {score, number}',
   'game.round': 'Round',

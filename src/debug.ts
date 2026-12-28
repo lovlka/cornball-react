@@ -1,3 +1,4 @@
+import { boards } from './game/fixtures';
 import { legalMoves } from './game/rules';
 import type { GameStore } from './game/store';
 import { formatState, parseBoard } from './game/text';
@@ -19,4 +20,10 @@ export function installDebug(store: GameStore): void {
     setRound: (round: number) => store.load({ ...store.getState(), round })
   };
   Object.assign(window, { cornball: api });
+
+  // `?board=oneMoveFromWin` opens on a prepared position (see fixtures.ts).
+  const board = new URLSearchParams(location.search).get('board');
+  if (board && board in boards) {
+    api.setBoard(boards[board as keyof typeof boards]);
+  }
 }

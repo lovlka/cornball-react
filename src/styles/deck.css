@@ -181,6 +181,6 @@
 
   &.won .card {
     animation: hop 0.55s var(--ease) both;
-    animation-delay: calc(var(--column) * 45ms + 250ms);
+    animation-delay: calc(var(--column) * 45ms + var(--wave, 250ms));
   }
 }

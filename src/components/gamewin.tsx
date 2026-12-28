@@ -66,7 +66,7 @@ export function GameWin({ onSaved }: { onSaved: () => void }) {
     <Modal title={intl.formatMessage({ id: 'gamewin.title' })} onClose={() => store.newGame()}>
       <article className="center">
         <p><FormattedMessage id="gamewin.description" /></p>
-        <Summary />
+        <Summary countUp />
         <Suspense fallback={<Loader />}>
           <Result highScores={highScores} onSaved={onSaved} />
         </Suspense>
