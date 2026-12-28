@@ -1,15 +1,16 @@
-import { Suspense, use, useSyncExternalStore } from 'react';
+import { Suspense, use } from 'react';
 import { FormattedMessage, FormattedNumber, useIntl } from 'react-intl';
 import type { HighScore } from '../backend';
 import { useGame, useGameStore } from '../game/context';
-import { isMuted, onMutedChange, setMuted } from '../sound';
+import { getStatus } from '../game/rules';
 import { Hat } from './hat';
 import { Icon, type IconName } from './icon';
+import { formatScore } from './score';
 
-export type Dialog = 'highscore' | 'statistics' | 'about';
+export type Dialog = 'highscore' | 'statistics' | 'about' | 'newgame';
 
 interface ItemProps {
-  id: Exclude<IconName, 'close' | 'sound' | 'muted'>;
+  id: Exclude<IconName, 'close'>;
   action: () => void;
   disabled?: boolean;
 }
@@ -26,20 +27,8 @@ function NavItem({ id, action, disabled }: ItemProps) {
   );
 }
 
-function SoundToggle() {
-  const muted = useSyncExternalStore(onMutedChange, isMuted);
-  const title = useIntl().formatMessage({ id: muted ? 'nav.unmute' : 'nav.mute' });
-
-  return (
-    <li>
-      <button type="button" title={title} aria-label={title} aria-pressed={!muted} onClick={() => setMuted(!muted)}>
-        <Icon name={muted ? 'muted' : 'sound'} />
-      </button>
-    </li>
-  );
-}
-
 function GameStatus() {
+  const intl = useIntl();
   const { moves, round, rounds, score } = useGame();
 
   return (
@@ -50,7 +39,7 @@ function GameStatus() {
       </div>
       <div className="score">
         <dt><FormattedMessage id="game.score" /></dt>
-        <dd key={score}><FormattedNumber value={score} /></dd>
+        <dd key={score}>{formatScore(intl, score)}</dd>
       </div>
       <div>
         <dt><FormattedMessage id="game.moves" /></dt>
@@ -84,18 +73,20 @@ interface Props {
 
 export function Nav({ topScore, onOpen }: Props) {
   const store = useGameStore();
-  const { undo } = useGame();
+  const game = useGame();
+  const { undo, moves } = game;
+  // A game that is under way is not thrown away by a slip of the hand next to the undo button.
+  const newGame = () => (moves > 0 && getStatus(game) === 'playing' ? onOpen('newgame') : store.newGame());
 
   return (
     <nav>
       <Hat />
       <ul>
-        <NavItem id="newgame" action={() => store.newGame()} />
+        <NavItem id="newgame" action={newGame} />
         <NavItem id="undomove" action={store.undo} disabled={!undo} />
         <NavItem id="highscore" action={() => onOpen('highscore')} />
         <NavItem id="statistics" action={() => onOpen('statistics')} />
         <NavItem id="about" action={() => onOpen('about')} />
-        <SoundToggle />
       </ul>
       <Suspense>
         <TopScore topScore={topScore} />

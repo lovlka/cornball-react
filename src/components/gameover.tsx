@@ -14,7 +14,7 @@ export function GameOver() {
         <p><FormattedMessage id="gameover.description" /></p>
         <Summary />
         <div className="cta">
-          <button type="button" className="primary" onClick={onNewGame}>
+          <button type="button" className="primary" data-autofocus onClick={onNewGame}>
             <FormattedMessage id="game.playagain" />
           </button>
         </div>

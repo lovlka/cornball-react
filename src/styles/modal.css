@@ -61,7 +61,6 @@
     transition: background-color 0.15s, color 0.15s;
 
     svg {
-      fill: currentcolor;
       height: 1.6rem;
       width: 1.6rem;
     }
@@ -115,6 +114,11 @@
       font-size: 2.2rem;
       line-height: 1.2;
       font-variant-numeric: tabular-nums;
+    }
+
+    &.placed {
+      margin: 0;
+      font-size: 1.1rem;
     }
 
     &.moves {

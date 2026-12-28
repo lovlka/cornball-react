@@ -14,7 +14,7 @@ export function RoundOver() {
         <p><FormattedMessage id="roundover.description" /></p>
         <Summary />
         <div className="cta">
-          <button type="button" className="primary" onClick={store.newRound}>
+          <button type="button" className="primary" data-autofocus onClick={store.newRound}>
             <FormattedMessage id="game.nextround" />
           </button>
         </div>

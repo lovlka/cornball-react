@@ -30,7 +30,11 @@ function Label({ name }: { name: string }) {
 }
 
 function Rows({ statistics }: { statistics: Promise<Statistic[]> }) {
-  return summarize(use(statistics)).map(({ name, value, percent }) => (
+  const rows = summarize(use(statistics));
+  if (rows[0]!.value === 0) {
+    return <tr className="empty"><td colSpan={3}><FormattedMessage id="statistics.empty" /></td></tr>;
+  }
+  return rows.map(({ name, value, percent }) => (
     <tr key={name}>
       <td><Label name={name} /></td>
       <td><FormattedNumber value={value} /></td>
