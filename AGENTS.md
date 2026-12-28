@@ -13,8 +13,10 @@ The 52 slots are four rows of thirteen. The four aces are never shown: they are 
 - A card is *placed* when it is part of an unbroken run from the two at the start of its row.
 - When all four gaps are locked the round is over. Placed cards stay, the rest (gaps included) are
   reshuffled. There are five rounds; stuck in the fifth is game over, all 48 placed is a win.
+  A deal that leaves nothing to move is dealt again, so a round never starts stuck.
 - Score: 20 per placed card, 40 for ten to queen, 60 for a king, times `rounds - roundPlaced + 1`;
-  minus 100 per round after the first and 5 per move. An undo counts as a move.
+  minus 100 per round after the first and 5 per move. An undo counts as a move. It gives back the
+  whole position, including the round each card was placed in.
 
 `npm run board -- --seed 1` deals a game in the terminal and lists the legal moves, which is the
 quickest way to see the rules at work.
