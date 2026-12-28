@@ -9,7 +9,7 @@ table {
     height: 2rem;
     padding: 0 0 0.5rem;
     vertical-align: top;
-    color: var(--felt-dark);
+    color: var(--ink);
     font-size: 1.15rem;
     font-weight: 700;
     text-align: left;
@@ -70,7 +70,7 @@ table {
   &.statistics {
     tbody tr:first-child {
       border-top: 0;
-      color: var(--felt-dark);
+      color: var(--ink);
       font-size: 1.15rem;
       font-weight: 700;
     }

@@ -55,8 +55,10 @@ Node 24 or later.
 ## Look
 
 The palette is the straw hat on green felt: `--straw`, `--band` (the hat's red) and `--bark` (its
-outline) on `--felt`. One typeface, Bitter, in two weights. Use the custom properties; do not
-introduce new colours or a second typeface without asking Victor.
+outline) on `--felt`. One typeface, Familjen Grotesk, in two weights (500 and 700). Headings and
+text in dialogs are `--ink`; the one button that matters is `--felt` with white text. No serif, no
+green headings, no yellow buttons: Victor found they made the game look generated. Use the custom
+properties; do not introduce new colours or a second typeface without asking Victor.
 
 - The board always fits the screen: `#deck` sizes itself from its container (`deck.css`), and an
   e2e test checks four screen sizes. Never give cards a fixed size.
