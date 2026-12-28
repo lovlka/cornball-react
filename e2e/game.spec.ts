@@ -1,0 +1,139 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { boards } from '../src/game/fixtures.ts';
+
+interface Cornball {
+  print: () => string;
+  setBoard: (text: string) => void;
+  setRound: (round: number) => void;
+}
+
+/** Opens the game with a fixed deal and, optionally, a prepared position. */
+async function open(page: Page, board?: string) {
+  await page.goto('/?debug&seed=1');
+  await expect(page.locator('#deck')).not.toHaveClass(/loading/);
+  if (board) {
+    await page.evaluate((text) => (window as unknown as { cornball: Cornball }).cornball.setBoard(text), board);
+    // The cards fly to their new slots; measure nothing until they have landed.
+    await page.waitForFunction(() => document.getAnimations().length === 0);
+  }
+}
+
+function slotOf(page: Page, id: string): Promise<number> {
+  return page.locator('#deck > *').evaluateAll((slots, id) => slots.findIndex((slot) => slot.getAttribute('data-card') === id), id);
+}
+
+async function drag(page: Page, from: Locator, to: Locator) {
+  const start = (await from.boundingBox())!;
+  const end = (await to.boundingBox())!;
+  await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(end.x + end.width / 2, end.y + end.height / 2, { steps: 8 });
+  await page.mouse.up();
+}
+
+test('deals the same game for the same seed', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('#deck .card')).toHaveCount(48);
+  await expect(page.locator('#deck .gap')).toHaveCount(4);
+  const board = await page.evaluate(() => (window as unknown as { cornball: Cornball }).cornball.print());
+  expect(board).toContain('seed 1 · round 1/5 · score 0 · moves 0');
+});
+
+test('drags a card into the gap it fits', async ({ page }) => {
+  await open(page, boards.open);
+  const three = page.getByRole('button', { name: '3 of spades' });
+  const gap = page.getByRole('button', { name: 'Gap, row 2, position 2' });
+
+  const from = (await three.boundingBox())!;
+  await page.mouse.move(from.x + 20, from.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(from.x + 60, from.y + 60, { steps: 4 });
+  await expect(three).toHaveClass(/dragging/);
+  await expect(gap).toHaveClass(/target/);
+
+  const to = (await gap.boundingBox())!;
+  await page.mouse.move(to.x + 30, to.y + 30, { steps: 8 });
+  await expect(gap).toHaveClass(/highlight/);
+  await page.mouse.up();
+
+  expect(await slotOf(page, 's3')).toBe(14);
+  await expect(page.getByText('Moves: 1')).toBeVisible();
+  // The card settles exactly on its new slot once the drop animation is over.
+  await expect.poll(async () => (await three.boundingBox())!.x).toBeCloseTo(to.x, 0);
+});
+
+test('sends a card back when dropped on a gap it does not fit', async ({ page }) => {
+  await open(page, boards.oneMoveFromStuck);
+  const four = page.getByRole('button', { name: '4 of hearts' });
+  const gap = page.getByRole('button', { name: 'Gap, row 1, position 2' });
+  const home = (await four.boundingBox())!;
+
+  await drag(page, four, gap);
+  await expect(gap).toHaveClass(/error/);
+  expect(await slotOf(page, 'h4')).toBe(2);
+  await expect(page.getByText('Moves: 0')).toBeVisible();
+  await expect.poll(async () => (await four.boundingBox())!.x).toBeCloseTo(home.x, 0);
+});
+
+test('double-click moves a card, undo takes it back', async ({ page }) => {
+  await open(page, boards.open);
+  await page.getByRole('button', { name: '3 of spades' }).dblclick();
+  expect(await slotOf(page, 's3')).toBe(14);
+
+  await page.getByRole('button', { name: 'Undo last move' }).click();
+  expect(await slotOf(page, 's3')).toBe(25);
+  await expect(page.getByRole('button', { name: 'Undo last move' })).toBeDisabled();
+});
+
+test('a click on a gap points out the card that fits', async ({ page }) => {
+  await open(page, boards.oneMoveFromStuck);
+  await page.getByRole('button', { name: 'Gap, row 1, position 2' }).click();
+  await expect(page.getByRole('button', { name: '3 of hearts' })).toHaveClass(/hint/);
+});
+
+test('a stuck round is reshuffled, Esc included', async ({ page }) => {
+  await open(page, boards.oneMoveFromStuck);
+  await page.getByRole('button', { name: '3 of hearts' }).dblclick();
+  await expect(page.getByRole('dialog', { name: 'End of round 1' })).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByText('Round: 2/5')).toBeVisible();
+});
+
+test('a win is saved to the high score list', async ({ page }) => {
+  await open(page, boards.oneMoveFromWin);
+  await page.getByRole('button', { name: 'King of clubs' }).dblclick();
+
+  const dialog = page.getByRole('dialog', { name: 'Congratulations!' });
+  await expect(dialog.getByText('Score: 6,795')).toBeVisible();
+  await dialog.getByRole('textbox', { name: 'Enter your name' }).fill('Straw Hat');
+  await dialog.getByRole('button', { name: 'Submit' }).click();
+
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByText('Moves: 0')).toBeVisible();
+
+  await page.getByRole('button', { name: 'High score' }).click();
+  await expect(page.getByRole('dialog', { name: 'Highscore' }).getByRole('cell', { name: 'Straw Hat' })).toHaveCount(2);
+});
+
+test('the whole board fits the screen', async ({ page }) => {
+  await open(page);
+  const viewport = page.viewportSize()!;
+  const deck = (await page.locator('#deck').boundingBox())!;
+  expect(deck.x).toBeGreaterThanOrEqual(0);
+  expect(deck.x + deck.width).toBeLessThanOrEqual(viewport.width);
+  expect(deck.y + deck.height).toBeLessThanOrEqual(viewport.height);
+});
+
+test.describe('in Swedish', () => {
+  test.use({ locale: 'sv-SE' });
+
+  test('uses the Swedish texts', async ({ page }) => {
+    await open(page);
+    await expect(page).toHaveTitle('Lantisen');
+    await expect(page.getByText('Omgång: 1/5')).toBeVisible();
+    await page.getByRole('button', { name: 'Om Lantisen' }).click();
+    await expect(page.getByRole('dialog', { name: 'Om Lantisen' })).toContainText('Dra ett kort till rätt lucka');
+  });
+});

@@ -1,0 +1,76 @@
+main > nav {
+  color: #fff;
+  text-shadow: 0 0 0.2rem rgb(0 0 0 / 70%);
+
+  ul {
+    margin: 0 0 0 0.5rem;
+    padding: 0;
+    list-style: none;
+    float: left;
+
+    li {
+      float: left;
+      margin: 0.8rem 0.5rem 0;
+    }
+
+    button {
+      display: block;
+      cursor: pointer;
+      padding: 0;
+      color: #fff;
+      line-height: 2rem;
+      background: transparent;
+      border: 0;
+      transition: transform 0.2s, opacity 0.2s;
+
+      svg {
+        display: block;
+        fill: currentcolor;
+        height: 2.4rem;
+        width: 2.4rem;
+        filter: drop-shadow(0 0 0.1rem rgb(0 0 0 / 40%));
+
+        @media (width <= 768px) {
+          height: 2rem;
+          width: 2rem;
+        }
+      }
+
+      &:hover {
+        transform: scale(1.2);
+      }
+
+      &:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
+        border-radius: 0.3rem;
+      }
+
+      &:disabled {
+        cursor: default;
+        opacity: 0.5;
+        transform: none;
+      }
+    }
+  }
+
+  section {
+    margin: 1rem 1.2rem;
+
+    span {
+      margin-left: 1rem;
+    }
+
+    &.highscore {
+      text-align: center;
+
+      @media (width <= 768px) {
+        display: none;
+      }
+    }
+
+    &.score {
+      float: right;
+    }
+  }
+}

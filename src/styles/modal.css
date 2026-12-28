@@ -1,0 +1,139 @@
+.modal {
+  box-sizing: border-box;
+  width: 44rem;
+  max-width: calc(100% - 4rem);
+  max-height: calc(100% - 4rem);
+  margin: 5rem auto auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  color: var(--text-color);
+  background: #fff;
+  box-shadow: 0 0 1rem 0 rgb(0 0 0 / 20%);
+  overflow: auto;
+
+  &::backdrop {
+    background: radial-gradient(rgb(0 0 0 / 40%), rgb(0 0 0 / 60%));
+    backdrop-filter: blur(5px);
+  }
+
+  @media (height <= 500px) {
+    margin-top: 2rem;
+  }
+
+  .modal-content {
+    min-height: 15rem;
+    box-sizing: border-box;
+    padding: 2rem;
+  }
+
+  .row {
+    display: flex;
+    align-items: flex-start;
+    gap: 2rem;
+
+    .column {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 400;
+  }
+
+  hr {
+    border: 0;
+    height: 1px;
+    background: var(--gray-lighter);
+    margin: 1.5rem 0;
+  }
+
+  .close {
+    color: var(--gray);
+    float: right;
+    padding: 0;
+    margin: -0.5rem -0.5rem 0 0;
+    line-height: 1rem;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+
+    svg {
+      fill: currentcolor;
+      height: 2rem;
+      width: 2rem;
+    }
+  }
+
+  .center {
+    text-align: center;
+  }
+
+  p {
+    margin: 0 0 1rem;
+    font-size: 1rem;
+
+    &.score {
+      text-align: center;
+      font-weight: 700;
+      font-size: 1.6rem;
+      margin: 0 0 0.2rem;
+    }
+
+    &.moves {
+      text-align: center;
+      font-weight: 400;
+      font-size: 1.2rem;
+      margin: 0 0 1.5rem;
+    }
+  }
+
+  .cta {
+    text-align: center;
+    margin-top: 2rem;
+
+    button {
+      cursor: pointer;
+      padding: 1rem 2rem;
+      border: 0;
+      border-radius: 2rem;
+      background: linear-gradient(to bottom, var(--cta-light), var(--cta-dark));
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      font-size: 1.2rem;
+
+      &:hover,
+      &:focus-visible {
+        filter: brightness(0.9);
+      }
+
+      &:active {
+        background: var(--cta-dark);
+      }
+    }
+  }
+
+  nav {
+    float: right;
+
+    button {
+      color: var(--text-color);
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 1.2rem;
+      margin-left: 1rem;
+
+      &:disabled {
+        cursor: default;
+        opacity: 0.3;
+      }
+    }
+  }
+}

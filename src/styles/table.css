@@ -1,0 +1,31 @@
+table {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  border-collapse: collapse;
+
+  th {
+    padding: 0.2rem;
+    font-weight: 500;
+    text-align: left;
+  }
+
+  tbody tr {
+    border-top: 1px solid var(--gray-lighter);
+  }
+
+  &.statistics tbody tr:first-child {
+    border-top: 0;
+    font-weight: 500;
+  }
+
+  td {
+    margin: 0;
+    padding: 0.2rem;
+    text-align: right;
+
+    &:first-child {
+      text-align: left;
+    }
+  }
+}
