@@ -55,9 +55,12 @@ test('drags a card into the gap it fits', async ({ page }) => {
   await page.mouse.move(to.x + 30, to.y + 30, { steps: 8 });
   await expect(gap).toHaveClass(/highlight/);
   // The card stays under the pointer however far it is carried.
-  const held = (await three.boundingBox())!;
-  expect(held.x + held.width / 2 - (from.x + from.width / 2)).toBeCloseTo(to.x + 30 - (from.x + 20), 0);
-  expect(held.y + held.height / 2 - (from.y + from.height / 2)).toBeCloseTo(to.y + 30 - (from.y + 20), 0);
+  const travelled = async () => {
+    const held = (await three.boundingBox())!;
+    return [held.x + held.width / 2 - (from.x + from.width / 2), held.y + held.height / 2 - (from.y + from.height / 2)];
+  };
+  await expect.poll(async () => (await travelled())[0]).toBeCloseTo(to.x + 30 - (from.x + 20), 0);
+  await expect.poll(async () => (await travelled())[1]).toBeCloseTo(to.y + 30 - (from.y + 20), 0);
   // After the drop the gap is where the card was, and is at once an ordinary gap: no outline fading out there.
   await page.evaluate(() => {
     const fades: string[] = [];
