@@ -68,10 +68,13 @@
     }
   }
 
+  /*
+   * The button only ever moves; everything that lifts a card (rising on hover, growing and
+   * turning when held, its shadow) happens to the image inside it. The drag library measures
+   * the button while it is held, and a button that grows under it lands a few pixels off.
+   */
   .card {
     cursor: grab;
-    box-shadow: 0 1px 1px rgb(0 0 0 / 30%), 0 2px 5px rgb(0 0 0 / 22%);
-    transition: translate 0.15s var(--ease), box-shadow 0.15s, scale 0.15s var(--ease), rotate 0.15s var(--ease);
 
     img {
       display: block;
@@ -79,12 +82,16 @@
       height: 100%;
       border-radius: var(--card-radius);
       background: var(--paper);
+      box-shadow: 0 1px 1px rgb(0 0 0 / 30%), 0 2px 5px rgb(0 0 0 / 22%);
       pointer-events: none;
+      transition: translate 0.15s var(--ease), box-shadow 0.15s, scale 0.15s var(--ease), rotate 0.15s var(--ease);
     }
 
     /* Cards that are home step back, so the eye goes to what is left to do. */
     &.placed {
-      box-shadow: 0 1px 1px rgb(0 0 0 / 30%);
+      img {
+        box-shadow: 0 1px 1px rgb(0 0 0 / 30%);
+      }
 
       &::after {
         content: '';
@@ -111,7 +118,7 @@
     }
 
     @media (hover: hover) {
-      &:hover:not(.placed, .dragging) {
+      &:hover:not(.placed, .dragging) img {
         translate: 0 -3%;
         box-shadow: 0 2px 2px rgb(0 0 0 / 25%), 0 6px 12px rgb(0 0 0 / 28%);
       }
@@ -129,15 +136,16 @@
     &.dragging {
       cursor: grabbing;
       z-index: 100;
-      scale: 1.07;
-      rotate: 2deg;
 
       &::after {
         opacity: 0;
       }
 
-      box-shadow: 0 0.4rem 0.6rem rgb(0 0 0 / 25%), 0 1.2rem 2rem rgb(0 0 0 / 35%);
-      transition: box-shadow 0.15s, scale 0.15s var(--ease), rotate 0.15s var(--ease);
+      img {
+        scale: 1.07;
+        rotate: 2deg;
+        box-shadow: 0 0.4rem 0.6rem rgb(0 0 0 / 25%), 0 1.2rem 2rem rgb(0 0 0 / 35%);
+      }
     }
   }
 
