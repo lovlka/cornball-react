@@ -38,6 +38,16 @@ describe('finding moves', () => {
     expect(findCards(open, at('d12') + 2)).toEqual([]);
   });
 
+  it('hints a card that sits in the right column of the wrong row', () => {
+    const deck = parseBoard(`
+      2h __ 4h 5h 6h 7h 8h 9h Th Jh Qh Kh __
+      2s 3h 4s 5s 6s 7s 8s 9s Ts Js Qs Ks __
+      2d 3d 4d 5d 6d 7d 8d 9d Td Jd Qd Kd 3s
+      2c 3c 4c 5c 6c 7c 8c 9c Tc Jc Qc Kc __
+    `);
+    expect(findCards(deck, 1).map((index) => deck[index]!.id)).toEqual(['h3']);
+  });
+
   it('lists every legal move, twos changing rows included', () => {
     const moves = legalMoves(open).map(({ from, to }) => `${open[from]!.id}>${to}`);
     expect(moves).toEqual(['h2>0', 's2>0', 'd2>0', 'c2>0', 's3>14', 'd13>37']);
