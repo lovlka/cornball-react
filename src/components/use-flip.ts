@@ -122,6 +122,15 @@ function redeal(container: HTMLElement, element: HTMLElement, index: number, dx:
 }
 
 /**
+ * A gap is not on the table before the deal reaches it: it appears when the card
+ * that would have been dealt there, `order` cards into the deal, would have landed.
+ */
+function reveal(element: HTMLElement, order: number, wait: number) {
+  element.getAnimations().filter((animation) => animation.id === 'flip').forEach((animation) => animation.cancel());
+  element.animate([{ opacity: 0 }, { opacity: 1 }], { id: 'flip', duration: 200, delay: wait + order * DEAL_STAGGER + DEAL_FLIGHT * TURNED, fill: 'backwards' });
+}
+
+/**
  * Animates every card from the slot it was in to the slot it is in now, whatever
  * moved it: a drop, a double-click, an undo or a reshuffle. `release` names a card
  * that was just let go of mid-air; that one starts from where the pointer left it.
@@ -152,7 +161,9 @@ export function useFlip(boardRef: RefObject<HTMLElement | null>, deck: readonly 
       let order = 0;
       deck.forEach((card, index) => {
         const element = elements[index];
-        if (element && !isGap(card)) {
+        if (element && isGap(card)) {
+          reveal(element, order, 0);
+        } else if (element) {
           deal(container, element, index, order);
           order += 1;
         }
@@ -194,6 +205,11 @@ export function useFlip(boardRef: RefObject<HTMLElement | null>, deck: readonly 
 
     if (flights.length > DEAL_FROM) {
       flights.forEach(({ element, index, dx, dy }, order) => redeal(container, element, index, dx, dy, order));
+      deck.forEach((card, index) => {
+        if (isGap(card) && elements[index]) {
+          reveal(elements[index], flights.filter((flight) => flight.index < index).length, GATHER + PILE_REST);
+        }
+      });
     } else {
       flights.forEach(({ element, dx, dy }) => fly(element, dx, dy));
     }
