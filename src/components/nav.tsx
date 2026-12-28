@@ -2,11 +2,13 @@ import { Suspense, use, useSyncExternalStore } from 'react';
 import { FormattedMessage, FormattedNumber, useIntl } from 'react-intl';
 import type { HighScore } from '../backend';
 import { useGame, useGameStore } from '../game/context';
+import { getStatus } from '../game/rules';
 import { isMuted, onMutedChange, setMuted } from '../sound';
 import { Hat } from './hat';
 import { Icon, type IconName } from './icon';
+import { formatScore } from './score';
 
-export type Dialog = 'highscore' | 'statistics' | 'about';
+export type Dialog = 'highscore' | 'statistics' | 'about' | 'newgame';
 
 interface ItemProps {
   id: Exclude<IconName, 'close' | 'sound' | 'muted'>;
@@ -40,6 +42,7 @@ function SoundToggle() {
 }
 
 function GameStatus() {
+  const intl = useIntl();
   const { moves, round, rounds, score } = useGame();
 
   return (
@@ -50,7 +53,7 @@ function GameStatus() {
       </div>
       <div className="score">
         <dt><FormattedMessage id="game.score" /></dt>
-        <dd key={score}><FormattedNumber value={score} /></dd>
+        <dd key={score}>{formatScore(intl, score)}</dd>
       </div>
       <div>
         <dt><FormattedMessage id="game.moves" /></dt>
@@ -84,13 +87,16 @@ interface Props {
 
 export function Nav({ topScore, onOpen }: Props) {
   const store = useGameStore();
-  const { undo } = useGame();
+  const game = useGame();
+  const { undo, moves } = game;
+  // A game that is under way is not thrown away by a slip of the hand next to the undo button.
+  const newGame = () => (moves > 0 && getStatus(game) === 'playing' ? onOpen('newgame') : store.newGame());
 
   return (
     <nav>
       <Hat />
       <ul>
-        <NavItem id="newgame" action={() => store.newGame()} />
+        <NavItem id="newgame" action={newGame} />
         <NavItem id="undomove" action={store.undo} disabled={!undo} />
         <NavItem id="highscore" action={() => onOpen('highscore')} />
         <NavItem id="statistics" action={() => onOpen('statistics')} />

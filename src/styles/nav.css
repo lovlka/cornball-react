@@ -37,14 +37,13 @@ main > nav {
 
       svg {
         display: block;
-        fill: currentcolor;
-        width: 2.2rem;
-        height: 2.2rem;
+        width: 2rem;
+        height: 2rem;
         filter: drop-shadow(0 1px 2px rgb(0 0 0 / 45%));
 
         @media (width <= 768px) {
-          width: 2rem;
-          height: 2rem;
+          width: 1.8rem;
+          height: 1.8rem;
         }
       }
 
@@ -80,6 +79,7 @@ main > nav {
       width: 1.1rem;
       height: 1.1rem;
       fill: var(--straw);
+      stroke: var(--straw);
     }
 
     @media (width <= 768px) {

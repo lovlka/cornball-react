@@ -198,6 +198,6 @@ test.describe('in Swedish', () => {
     await expect(page).toHaveTitle('Lantisen');
     await expect(page.locator('.status')).toContainText(/Omgång\s*1\/5/);
     await page.getByRole('button', { name: 'Om Lantisen' }).click();
-    await expect(page.getByRole('dialog', { name: 'Om Lantisen' })).toContainText('Dra ett kort till rätt lucka');
+    await expect(page.getByRole('dialog', { name: 'Om Lantisen' })).toContainText('Dra ett kort till sin lucka');
   });
 });

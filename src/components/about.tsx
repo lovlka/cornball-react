@@ -7,7 +7,9 @@ export function About({ onClose }: { onClose: () => void }) {
   return (
     <Modal title={intl.formatMessage({ id: 'about.title' })} onClose={onClose}>
       <article>
-        <p><FormattedMessage id="about.info" /></p>
+        <p><FormattedMessage id="about.goal" /></p>
+        <p><FormattedMessage id="about.rules" /></p>
+        <p><FormattedMessage id="about.rounds" /></p>
         <p><FormattedMessage id="about.help" /></p>
         <p><FormattedMessage id="about.contact" /></p>
       </article>

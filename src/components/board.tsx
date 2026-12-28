@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useGame, useGameStore } from '../game/context';
-import { COLUMNS, ROWS, findCards, getStatus, isCorrectGap, isGap } from '../game/rules';
+import { COLUMNS, ROWS, findCards, getStatus, isCorrectGap, isGap, isLockedGap } from '../game/rules';
 import type { Card } from '../game/types';
 import { images, preloadImages } from './deck-images';
 import { FINALE_CARD_MS, FINALE_ROW_MS, FINALE_WAVE_MS } from './finale';
@@ -110,6 +110,7 @@ function CardSlot({ card, index, flash, onClick }: CardProps) {
       {...listeners}
     >
       <img src={images[card.id]} alt="" draggable={false} />
+      <span className="back" />
     </button>
   );
 }
@@ -118,11 +119,13 @@ interface GapProps {
   card: Card;
   index: number;
   target: boolean;
+  /** Nothing can ever be put here as the board stands: it is behind a king or another gap. */
+  locked: boolean;
   flash?: Flash;
   onClick: (index: number) => void;
 }
 
-function GapSlot({ card, index, target, flash, onClick }: GapProps) {
+function GapSlot({ card, index, target, locked, flash, onClick }: GapProps) {
   const intl = useIntl();
   const { setNodeRef, isOver } = useDroppable({ id: card.id, data: { index, target } satisfies SlotData });
 
@@ -130,7 +133,7 @@ function GapSlot({ card, index, target, flash, onClick }: GapProps) {
     <button
       type="button"
       ref={setNodeRef}
-      className={clsx('gap', { highlight: isOver, target }, flash)}
+      className={clsx('gap', { highlight: isOver, target, locked }, flash)}
       data-gap={index}
       aria-label={intl.formatMessage({ id: 'gap.label' }, { row: Math.floor(index / COLUMNS) + 1, column: (index % COLUMNS) + 1 })}
       onClick={() => onClick(index)}
@@ -194,7 +197,8 @@ export function Board() {
   const onGapClick = (index: number) => {
     const cards = findCards(deck, index);
     if (cards.length > 0) {
-      flash(cards, 'hint');
+      // The gap answers too, so the eye connects the card with the place it was asked about.
+      flash([...cards, index], 'hint');
     } else {
       flash([index], 'error');
     }
@@ -241,7 +245,7 @@ export function Board() {
         <section id="deck" ref={board} className={clsx({ loading, won })} style={{ '--wave': `${FINALE_WAVE_MS}ms` } as CSSProperties}>
           {deck.map((card, index) => (
             isGap(card)
-              ? <GapSlot key={card.id} card={card} index={index} target={!!dragged && isCorrectGap(deck, index, dragged)} flash={flashes[card.id]} onClick={onGapClick} />
+              ? <GapSlot key={card.id} card={card} index={index} target={!!dragged && isCorrectGap(deck, index, dragged)} locked={isLockedGap(deck, index)} flash={flashes[card.id]} onClick={onGapClick} />
               : <CardSlot key={card.id} card={card} index={index} flash={flashes[card.id]} onClick={onCardClick} />
           ))}
         </section>

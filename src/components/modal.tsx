@@ -17,6 +17,8 @@ export function Modal({ title, onClose, children }: Props) {
   useEffect(() => {
     const dialog = ref.current!;
     dialog.showModal();
+    // The dialog would focus its close button; the thing to do next is a better place to start.
+    dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus();
     return () => dialog.close();
   }, []);
 

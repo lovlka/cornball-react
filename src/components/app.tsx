@@ -11,6 +11,7 @@ import { GameOver } from './gameover';
 import { GameWin } from './gamewin';
 import { HighScore } from './highscore';
 import { Nav, type Dialog } from './nav';
+import { NewGame } from './newgame';
 import { RoundOver } from './roundover';
 import { Statistics } from './statistics';
 
@@ -45,6 +46,7 @@ export function App() {
       {dialog === 'highscore' && <HighScore onClose={close} />}
       {dialog === 'statistics' && <Statistics onClose={close} />}
       {dialog === 'about' && <About onClose={close} />}
+      {dialog === 'newgame' && <NewGame onClose={close} />}
     </main>
   );
 }

@@ -70,10 +70,31 @@ describe('playing', () => {
     const { user } = await setup(boards.oneMoveFromStuck);
     await act(() => user.click(screen.getByRole('button', { name: 'Gap, row 1, position 2' })));
     expect(screen.getByRole('button', { name: '3 of hearts' })).toHaveClass('hint');
+    expect(screen.getByRole('button', { name: 'Gap, row 1, position 2' })).toHaveClass('hint');
 
     const locked = screen.getByRole('button', { name: 'Gap, row 2, position 13' });
+    expect(locked).toHaveClass('locked');
+    expect(screen.getByRole('button', { name: 'Gap, row 1, position 2' })).not.toHaveClass('locked');
     await act(() => user.click(locked));
     expect(locked).toHaveClass('error');
+  });
+
+  it('asks before a game that is under way is thrown away', async () => {
+    const { store, user } = await setup(boards.open);
+    await act(() => user.dblClick(screen.getByRole('button', { name: '3 of spades' })));
+    await act(() => user.click(screen.getByRole('button', { name: 'Start new game' })));
+    const dialog = screen.getByRole('dialog', { name: 'Start a new game?' });
+    await act(() => user.click(within(dialog).getByRole('button', { name: 'Keep playing' })));
+    expect(store.getState().moves).toBe(1);
+
+    await act(() => user.click(screen.getByRole('button', { name: 'Start new game' })));
+    await act(() => user.click(screen.getByRole('button', { name: 'New game' })));
+    expect(store.getState().moves).toBe(0);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    // Nothing to lose before the first move: no question.
+    await act(() => user.click(screen.getByRole('button', { name: 'Start new game' })));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('undoes the last move', async () => {
@@ -92,6 +113,8 @@ describe('end of a round', () => {
     await act(() => user.dblClick(screen.getByRole('button', { name: '3 of hearts' })));
 
     const dialog = await screen.findByRole('dialog', { name: 'End of round 1' });
+    expect(within(dialog).getByRole('button', { name: 'Next round' })).toHaveFocus();
+    expect(within(dialog).getByText('Cards in place: 46 of 48')).toBeInTheDocument();
     await act(() => user.click(within(dialog).getByRole('button', { name: 'Next round' })));
     expect(store.getState().round).toBe(2);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

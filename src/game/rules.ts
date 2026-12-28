@@ -36,7 +36,7 @@ export function isCorrectGap(deck: readonly Card[], gapIndex: number, card: Card
 }
 
 /** A gap behind a king or behind another gap can never be filled. */
-function isLockedGap(deck: readonly Card[], index: number): boolean {
+export function isLockedGap(deck: readonly Card[], index: number): boolean {
   if (column(index) === 0 || !isGap(deck[index]!)) {
     return false;
   }

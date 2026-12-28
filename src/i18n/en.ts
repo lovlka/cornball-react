@@ -14,7 +14,8 @@ const en = {
   'game.roundof': '{round, number}/{rounds, number}',
   'game.score': 'Score',
   'game.moves': 'Moves',
-  'summary.score': 'Score: {score, number}',
+  'summary.score': 'Score: {score}',
+  'summary.placed': 'Cards in place: {placed, number} of {total, number}',
   'summary.moves': 'Moves: {moves, number}',
   'game.nextround': 'Next round',
   'game.playagain': 'Play again',
@@ -26,10 +27,17 @@ const en = {
 
   'modal.close': 'Close',
 
+  'newgame.title': 'Start a new game?',
+  'newgame.description': 'The game you are playing ends here.',
+  'newgame.confirm': 'New game',
+  'newgame.cancel': 'Keep playing',
+
   'about.title': 'About The Cornball',
-  'about.info': 'The goal of The Cornball is to put all the cards in order from 2 to king with one color on each line. What color is put on each line does not matter. Twos can only be put in a gap on the far left on the board. Other cards can only be put in a gap to the right of the card in the same color that is right before in order. No card can be put in a gap after the king.',
-  'about.help': 'Drag a card to the right gap or double-click the card to automatically find the right place. Click on a gap and the right card for that gap will flash.',
-  'about.contact': 'Become a fan of The Cornball on Facebook! There you have the opportunity to make comments or get in touch with me. Thank you for playing The Cornball!',
+  'about.goal': 'Put every suit in order from 2 to king, one suit to a row. Which suit ends up on which row does not matter.',
+  'about.rules': 'A two goes in a gap in the first column. Any other card goes in the gap to the right of the card one lower in the same suit: the 8 of hearts after the 7 of hearts. Nothing fits after a king or after another gap.',
+  'about.rounds': 'When no card can move, the cards that are not in place are shuffled and dealt again. You get five rounds.',
+  'about.help': 'Drag a card to its gap, or double-click it and it finds the gap itself. Click a gap to see which card fits there.',
+  'about.contact': 'Thank you for playing The Cornball!',
 
   'highscore.title': 'High scores',
   'highscore.empty': 'No scores yet this month.',
@@ -40,15 +48,16 @@ const en = {
   'highscore.next': 'Next month',
 
   'statistics.title': 'Statistics',
+  'statistics.empty': 'No finished games yet.',
   'statistics.gamesPlayed': 'Games played',
   'statistics.gamesLost': 'Games lost',
   'statistics.gamesWonRound': 'Win in round {round, number}',
 
   'roundover.title': 'End of round {round}',
-  'roundover.description': 'No more moves can be done, the cards are being reshuffled...',
+  'roundover.description': 'No card can move. The cards that are not in place are shuffled and dealt again.',
 
   'gameover.title': 'Game over',
-  'gameover.description': 'You failed to complete The Cornball!',
+  'gameover.description': 'No card can move, and that was the last round.',
 
   'gamewin.title': 'Congratulations!',
   'gamewin.description': 'You put all cards in the right place and finished The Cornball!',

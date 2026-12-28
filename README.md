@@ -33,4 +33,5 @@ High scores and statistics are stored in Firestore when `FIREBASE_API_KEY`, `FIR
 [AGENTS.md](./AGENTS.md) describes the code, the conventions and the tools for working on it.
 
 The card faces are adapted from Dmitry Fomin's "English pattern" deck on Wikimedia Commons, released
+The icons follow the shapes of [Feather](https://feathericons.com) (MIT).
 under CC0.

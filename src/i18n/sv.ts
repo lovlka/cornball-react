@@ -16,7 +16,8 @@ const sv: Messages = {
   'game.roundof': '{round, number}/{rounds, number}',
   'game.score': 'Poäng',
   'game.moves': 'Drag',
-  'summary.score': 'Poäng: {score, number}',
+  'summary.score': 'Poäng: {score}',
+  'summary.placed': 'Kort på plats: {placed, number} av {total, number}',
   'summary.moves': 'Drag: {moves, number}',
   'game.nextround': 'Nästa omgång',
   'game.playagain': 'Spela igen',
@@ -28,10 +29,17 @@ const sv: Messages = {
 
   'modal.close': 'Stäng',
 
+  'newgame.title': 'Starta ett nytt spel?',
+  'newgame.description': 'Spelet du håller på med avslutas.',
+  'newgame.confirm': 'Nytt spel',
+  'newgame.cancel': 'Spela vidare',
+
   'about.title': 'Om Lantisen',
-  'about.info': 'Lantisen går ut på att lägga samtliga kort i ordning från 2 till kung med en färg på varje rad. Vilken färg som läggs på respektive rad spelar ingen roll. Tvåor kan endast läggas i en lucka längst till vänster på spelplanen. Övriga kort kan endast läggas i en lucka till höger om det kort i samma färg som kommer före i ordningen. I en lucka efter kung kan inget kort läggas.',
-  'about.help': 'Dra ett kort till rätt lucka eller dubbelklicka på kortet för att automatiskt hitta rätt plats. Klicka på en lucka så blinkar det kort som kan läggas i luckan.',
-  'about.contact': 'Bli fan av Lantisen på Facebook! Där har du möjlighet att framföra synpunkter eller komma i kontakt med mig. Tack för att du spelar Lantisen!',
+  'about.goal': 'Lägg varje färg i ordning från 2 till kung, en färg per rad. Vilken färg som hamnar på vilken rad spelar ingen roll.',
+  'about.rules': 'En tvåa läggs i en lucka i första kolumnen. Alla andra kort läggs i luckan till höger om kortet närmast under i samma färg: hjärter 8 efter hjärter 7. Efter en kung eller en annan lucka passar inget.',
+  'about.rounds': 'När inget kort går att flytta blandas de kort som inte ligger rätt och delas ut igen. Du har fem omgångar.',
+  'about.help': 'Dra ett kort till sin lucka, eller dubbelklicka på det så hittar det dit själv. Klicka på en lucka för att se vilket kort som passar där.',
+  'about.contact': 'Tack för att du spelar Lantisen!',
 
   'highscore.title': 'Topplista',
   'highscore.empty': 'Inga poäng den här månaden än.',
@@ -42,15 +50,16 @@ const sv: Messages = {
   'highscore.next': 'Nästa månad',
 
   'statistics.title': 'Statistik',
+  'statistics.empty': 'Inga avslutade spel än.',
   'statistics.gamesPlayed': 'Spelade spel',
   'statistics.gamesLost': 'Förlorade spel',
   'statistics.gamesWonRound': 'Vinst i omgång {round, number}',
 
   'roundover.title': 'Slut på omgång {round}',
-  'roundover.description': 'Inga fler drag kan göras, korten blandas om...',
+  'roundover.description': 'Inget kort går att flytta. De kort som inte ligger rätt blandas och delas ut igen.',
 
   'gameover.title': 'Spelet är slut!',
-  'gameover.description': 'Du misslyckades att slutföra Lantisen!',
+  'gameover.description': 'Inget kort går att flytta, och det var sista omgången.',
 
   'gamewin.title': 'Grattis!',
   'gamewin.description': 'Du har lagt samtliga kort på rätt plats och slutfört Lantisen!',
