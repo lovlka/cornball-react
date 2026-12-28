@@ -3,6 +3,7 @@
 //   npm run screenshot -- [--out file.png] [--seed n] [--size 1280x800] [--lang sv-SE]
 //                         [--board solved|oneMoveFromWin|oneMoveFromStuck] [--round n]
 //                         [--eval "js run in the page before the shot"] [--wait ms]
+//                         [--drag "s3 120 40"]  picks the card up and holds it dx,dy px away
 //
 // `--eval` has `cornball` (see src/debug.ts) in scope, e.g. --eval "cornball.store.autoMove(12)".
 import { parseArgs } from 'node:util';
@@ -19,6 +20,7 @@ const { values } = parseArgs({
     board: { type: 'string' },
     round: { type: 'string' },
     eval: { type: 'string' },
+    drag: { type: 'string' },
     wait: { type: 'string', default: '400' },
     url: { type: 'string' }
   }
@@ -48,6 +50,16 @@ try {
   }
   if (values.eval) {
     await page.evaluate(values.eval);
+  }
+  if (values.drag) {
+    const [id, dx, dy] = values.drag.split(/\s+/) as [string, string, string];
+    await page.waitForFunction(() => document.getAnimations().length === 0);
+    const box = (await page.locator(`[data-card="${id}"]`).boundingBox())!;
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + Number(dx), y + Number(dy), { steps: 6 });
   }
   await page.waitForTimeout(Number(values.wait));
   await page.screenshot({ path: values.out });

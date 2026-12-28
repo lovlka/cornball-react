@@ -1,7 +1,8 @@
 import { Suspense, use } from 'react';
-import { FormattedMessage, useIntl } from 'react-intl';
+import { FormattedMessage, FormattedNumber, useIntl } from 'react-intl';
 import type { HighScore } from '../backend';
 import { useGame, useGameStore } from '../game/context';
+import { Hat } from './hat';
 import { Icon, type IconName } from './icon';
 
 export type Dialog = 'highscore' | 'statistics' | 'about';
@@ -28,11 +29,20 @@ function GameStatus() {
   const { moves, round, rounds, score } = useGame();
 
   return (
-    <section className="score">
-      <span><FormattedMessage id="game.round" values={{ round, rounds }} /></span>
-      <span><FormattedMessage id="game.score" values={{ score }} /></span>
-      <span><FormattedMessage id="game.moves" values={{ moves }} /></span>
-    </section>
+    <dl className="status">
+      <div>
+        <dt><FormattedMessage id="game.round" /></dt>
+        <dd><FormattedMessage id="game.roundof" values={{ round, rounds }} /></dd>
+      </div>
+      <div className="score">
+        <dt><FormattedMessage id="game.score" /></dt>
+        <dd><FormattedNumber value={score} /></dd>
+      </div>
+      <div>
+        <dt><FormattedMessage id="game.moves" /></dt>
+        <dd><FormattedNumber value={moves} /></dd>
+      </div>
+    </dl>
   );
 }
 
@@ -46,9 +56,10 @@ function TopScore({ topScore }: { topScore: Promise<HighScore | undefined> }) {
   const month = intl.formatDate(new Date(date), { month: 'long' });
 
   return (
-    <section className="highscore">
+    <p className="best">
+      <Icon name="highscore" />
       <FormattedMessage id="game.highscore" values={{ month, name, score }} />
-    </section>
+    </p>
   );
 }
 
@@ -63,6 +74,7 @@ export function Nav({ topScore, onOpen }: Props) {
 
   return (
     <nav>
+      <Hat />
       <ul>
         <NavItem id="newgame" action={() => store.newGame()} />
         <NavItem id="undomove" action={store.undo} disabled={!undo} />
@@ -70,10 +82,10 @@ export function Nav({ topScore, onOpen }: Props) {
         <NavItem id="statistics" action={() => onOpen('statistics')} />
         <NavItem id="about" action={() => onOpen('about')} />
       </ul>
-      <GameStatus />
       <Suspense>
         <TopScore topScore={topScore} />
       </Suspense>
+      <GameStatus />
     </nav>
   );
 }

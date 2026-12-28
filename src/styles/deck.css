@@ -1,9 +1,42 @@
+#game {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  margin: 0 1.2rem 1.2rem;
+  container-type: size;
+
+  .rotate {
+    display: none;
+  }
+
+  @media (orientation: portrait) and (width <= 600px) {
+    align-content: center;
+    gap: 2rem;
+
+    .rotate {
+      display: block;
+      margin: 0;
+      color: rgb(255 255 255 / 75%);
+      text-align: center;
+    }
+  }
+}
+
 #deck {
+  --gap: clamp(2px, 0.65cqw, 10px);
+
+  /*
+   * As wide as the space allows, unless four rows of cards (180 x 251 each)
+   * would then be taller than it; never bigger than 150px a card.
+   */
+  --fit-height: calc((100cqh - 3 * var(--gap)) * 13 * 180 / (4 * 251) + 12 * var(--gap));
+
   position: relative;
   display: grid;
   grid-template-columns: repeat(13, 1fr);
-  gap: 8px;
-  margin: auto 5%;
+  gap: var(--gap);
+  width: min(100cqw, var(--fit-height), 13 * 150px + 12 * var(--gap));
   -webkit-touch-callout: none;
   user-select: none;
 
@@ -11,28 +44,16 @@
     display: none;
   }
 
-  @media (width <= 1024px) {
-    gap: 6px;
-  }
-
-  @media (width <= 768px) {
-    gap: 4px;
-  }
-
-  @media (width <= 420px) {
-    gap: 2px;
-  }
-
   .card,
   .gap {
     position: relative;
     display: block;
+    box-sizing: border-box;
     aspect-ratio: 180 / 251;
     margin: 0;
     padding: 0;
     border: 0;
     background: none;
-    font: inherit;
     cursor: pointer;
     touch-action: none;
     line-height: 0;
@@ -41,59 +62,115 @@
     -webkit-tap-highlight-color: transparent;
 
     &:focus-visible {
-      outline: 2px solid #fff;
-      outline-offset: 1px;
+      outline: 2px solid var(--straw);
+      outline-offset: 2px;
+      z-index: 2;
     }
   }
 
+  /*
+   * The button only ever moves; everything that lifts a card (rising on hover, growing and
+   * turning when held, its shadow) happens to the image inside it. The drag library measures
+   * the button while it is held, and a button that grows under it lands a few pixels off.
+   */
   .card {
+    cursor: grab;
+
     img {
+      display: block;
       width: 100%;
       height: 100%;
+      border-radius: var(--card-radius);
+      box-shadow: 0 1px 1px rgb(0 0 0 / 30%), 0 2px 5px rgb(0 0 0 / 22%);
       pointer-events: none;
+      transition: translate 0.15s var(--ease), box-shadow 0.15s, scale 0.15s var(--ease), rotate 0.15s var(--ease);
     }
 
-    &.placed::after {
-      position: absolute;
-      content: '';
-      inset: 0;
-      border-radius: var(--card-radius);
-      background:
-        linear-gradient(
-          145deg,
-          rgb(0 0 0 / 25%) 0%,
-          rgb(0 0 0 / 25%) 55%,
-          rgb(0 0 0 / 30%) 56%,
-          rgb(0 0 0 / 15%) 100%
-        );
+    /* Cards that are home step back, so the eye goes to what is left to do. */
+    &.placed {
+      img {
+        box-shadow: 0 1px 1px rgb(0 0 0 / 30%);
+      }
+
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: var(--card-radius);
+        background: rgb(11 74 46 / 34%);
+        mix-blend-mode: multiply;
+        transition: opacity 0.3s;
+      }
+    }
+
+    @media (hover: hover) {
+      &:hover:not(.placed, .dragging) img {
+        translate: 0 -3%;
+        box-shadow: 0 2px 2px rgb(0 0 0 / 25%), 0 6px 12px rgb(0 0 0 / 28%);
+      }
     }
 
     &.hint {
       animation: tada 0.8s ease-in-out both;
+      z-index: 3;
+    }
+
+    &.error {
+      animation: shake 0.35s ease-in-out both;
     }
 
     &.dragging {
+      cursor: grabbing;
       z-index: 100;
-      box-shadow: 0.2rem 0.2rem 0.7rem rgb(0 0 0 / 30%);
-    }
 
-    &.error {
-      animation: blink 0.4s ease-out both;
+      &::after {
+        opacity: 0;
+      }
+
+      img {
+        scale: 1.07;
+        rotate: 2deg;
+        box-shadow: 0 0.4rem 0.6rem rgb(0 0 0 / 25%), 0 1.2rem 2rem rgb(0 0 0 / 35%);
+      }
     }
   }
 
+  /* A gap is a slot stitched into the felt. */
   .gap {
+    border: max(1.5px, 0.14cqw) dashed rgb(246 201 127 / 50%);
+    background: rgb(0 0 0 / 8%);
+
+    /*
+     * No transition on a gap's colours: after a drop the gap is in another slot, the one
+     * the card left, and a fading outline there looks like that slot lighting up.
+     */
     &.target {
-      box-shadow: inset 0 0 0 2px rgb(255 255 255 / 25%);
+      border-style: solid;
+      border-color: var(--straw);
+      background: rgb(246 201 127 / 12%);
+      animation: beckon 1.2s ease-in-out infinite;
     }
 
     &.highlight {
-      background: rgb(0 0 0 / 20%);
+      background: rgb(246 201 127 / 38%);
     }
 
-    &.error {
+    &.error::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: var(--card-radius);
+      background: rgb(239 65 53 / 60%);
       animation: flash 0.5s ease-out both;
-      background: rgb(255 0 0 / 50%);
     }
+  }
+
+  &.won .card::after {
+    opacity: 0;
+  }
+
+  &.won .card {
+    animation: hop 0.55s var(--ease) both;
+    animation-delay: calc(var(--column) * 45ms + 250ms);
   }
 }

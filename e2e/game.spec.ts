@@ -54,12 +54,30 @@ test('drags a card into the gap it fits', async ({ page }) => {
   const to = (await gap.boundingBox())!;
   await page.mouse.move(to.x + 30, to.y + 30, { steps: 8 });
   await expect(gap).toHaveClass(/highlight/);
+  // The card stays under the pointer however far it is carried.
+  const travelled = async () => {
+    const held = (await three.boundingBox())!;
+    return [held.x + held.width / 2 - (from.x + from.width / 2), held.y + held.height / 2 - (from.y + from.height / 2)];
+  };
+  await expect.poll(async () => (await travelled())[0]).toBeCloseTo(to.x + 30 - (from.x + 20), 0);
+  await expect.poll(async () => (await travelled())[1]).toBeCloseTo(to.y + 30 - (from.y + 20), 0);
+  // After the drop the gap is where the card was, and is at once an ordinary gap: no outline fading out there.
+  await page.evaluate(() => {
+    const fades: string[] = [];
+    (window as unknown as { fades: string[] }).fades = fades;
+    document.addEventListener('transitionrun', (event) => {
+      if ((event.target as Element).classList.contains('gap')) {
+        fades.push(event.propertyName);
+      }
+    });
+  });
   await page.mouse.up();
 
   expect(await slotOf(page, 's3')).toBe(14);
-  await expect(page.getByText('Moves: 1')).toBeVisible();
+  await expect(page.locator('.status')).toContainText(/Moves\s*1/);
   // The card settles exactly on its new slot once the drop animation is over.
   await expect.poll(async () => (await three.boundingBox())!.x).toBeCloseTo(to.x, 0);
+  expect(await page.evaluate(() => (window as unknown as { fades: string[] }).fades)).toEqual([]);
 });
 
 test('sends a card back when dropped on a gap it does not fit', async ({ page }) => {
@@ -71,7 +89,7 @@ test('sends a card back when dropped on a gap it does not fit', async ({ page })
   await drag(page, four, gap);
   await expect(gap).toHaveClass(/error/);
   expect(await slotOf(page, 'h4')).toBe(2);
-  await expect(page.getByText('Moves: 0')).toBeVisible();
+  await expect(page.locator('.status')).toContainText(/Moves\s*0/);
   await expect.poll(async () => (await four.boundingBox())!.x).toBeCloseTo(home.x, 0);
 });
 
@@ -98,7 +116,7 @@ test('a stuck round is reshuffled, Esc included', async ({ page }) => {
 
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page.getByText('Round: 2/5')).toBeVisible();
+  await expect(page.locator('.status')).toContainText(/Round\s*2\/5/);
 });
 
 test('a win is saved to the high score list', async ({ page }) => {
@@ -108,14 +126,39 @@ test('a win is saved to the high score list', async ({ page }) => {
   const dialog = page.getByRole('dialog', { name: 'Congratulations!' });
   await expect(dialog.getByText('Score: 6,795')).toBeVisible();
   await dialog.getByRole('textbox', { name: 'Enter your name' }).fill('Straw Hat');
-  await dialog.getByRole('button', { name: 'Submit' }).click();
+  await dialog.getByRole('button', { name: 'Save score' }).click();
 
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page.getByText('Moves: 0')).toBeVisible();
+  await expect(page.locator('.status')).toContainText(/Moves\s*0/);
 
   await page.getByRole('button', { name: 'High score' }).click();
-  await expect(page.getByRole('dialog', { name: 'Highscore' }).getByRole('cell', { name: 'Straw Hat' })).toHaveCount(2);
+  await expect(page.getByRole('dialog', { name: 'High scores' }).getByRole('cell', { name: 'Straw Hat' })).toHaveCount(2);
 });
+
+test('the cards celebrate a win before the dialog covers them', async ({ page }) => {
+  await open(page, boards.oneMoveFromWin);
+  await page.getByRole('button', { name: 'King of clubs' }).dblclick();
+  await expect(page.locator('#deck')).toHaveClass(/won/);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: 'Congratulations!' })).toBeVisible();
+});
+
+for (const size of [{ width: 1920, height: 1080 }, { width: 1024, height: 500 }, { width: 667, height: 375 }, { width: 390, height: 760 }]) {
+  test(`the whole board fits a ${size.width}x${size.height} screen`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await open(page);
+    const deck = (await page.locator('#deck').boundingBox())!;
+    const nav = (await page.locator('main > nav').boundingBox())!;
+    expect(deck.x).toBeGreaterThanOrEqual(0);
+    expect(deck.x + deck.width).toBeLessThanOrEqual(size.width);
+    expect(deck.y).toBeGreaterThanOrEqual(nav.y + nav.height);
+    expect(deck.y + deck.height).toBeLessThanOrEqual(size.height);
+    expect(nav.width).toBeLessThanOrEqual(size.width);
+    // Nothing in the top bar may be pushed off the edge.
+    const overflow = await page.locator('main > nav').evaluate((element) => element.scrollWidth - element.clientWidth);
+    expect(overflow).toBe(0);
+  });
+}
 
 test('the whole board fits the screen', async ({ page }) => {
   await open(page);
@@ -132,7 +175,7 @@ test.describe('in Swedish', () => {
   test('uses the Swedish texts', async ({ page }) => {
     await open(page);
     await expect(page).toHaveTitle('Lantisen');
-    await expect(page.getByText('Omgång: 1/5')).toBeVisible();
+    await expect(page.locator('.status')).toContainText(/Omgång\s*1\/5/);
     await page.getByRole('button', { name: 'Om Lantisen' }).click();
     await expect(page.getByRole('dialog', { name: 'Om Lantisen' })).toContainText('Dra ett kort till rätt lucka');
   });

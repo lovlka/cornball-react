@@ -9,13 +9,17 @@ const sv: Messages = {
   'nav.statistics': 'Visa statistik',
   'nav.about': 'Om Lantisen',
 
-  'game.highscore': 'Högst poäng i {month}: {name} ({score, number})',
-  'game.round': 'Omgång: {round, number}/{rounds, number}',
-  'game.score': 'Poäng: {score, number}',
-  'game.moves': 'Drag: {moves, number}',
+  'game.highscore': 'Bäst i {month}: {name}, {score, number}',
+  'game.round': 'Omgång',
+  'game.roundof': '{round, number}/{rounds, number}',
+  'game.score': 'Poäng',
+  'game.moves': 'Drag',
+  'summary.score': 'Poäng: {score, number}',
+  'summary.moves': 'Drag: {moves, number}',
   'game.nextround': 'Nästa omgång',
   'game.playagain': 'Spela igen',
   'game.loading': 'Blandar korten…',
+  'game.rotate': 'Vrid telefonen så blir korten större.',
 
   'card.label': '{value, select, 11 {knekt} 12 {dam} 13 {kung} other {{value}}} i {suit, select, h {hjärter} s {spader} d {ruter} other {klöver}}',
   'gap.label': 'Lucka, rad {row, number}, plats {column, number}',
@@ -28,8 +32,10 @@ const sv: Messages = {
   'about.contact': 'Bli fan av Lantisen på Facebook! Där har du möjlighet att framföra synpunkter eller komma i kontakt med mig. Tack för att du spelar Lantisen!',
 
   'highscore.title': 'Topplista',
-  'highscore.alltime': 'Bäst genom tiderna',
-  'highscore.month': 'Bäst i {month}',
+  'highscore.empty': 'Inga poäng den här månaden än.',
+  'highscore.none': 'Inga poäng än.',
+  'highscore.alltime': 'Genom tiderna',
+  'highscore.month': '{month}',
   'highscore.previous': 'Föregående månad',
   'highscore.next': 'Nästa månad',
 
@@ -49,7 +55,7 @@ const sv: Messages = {
   'gamewin.highscore': 'Du kom in på topplistan! Skriv in ditt namn för att spara din poäng.',
   'gamewin.nohighscore': 'Tyvärr kom du inte in på topplistan den här gången.',
   'gamewin.placeholder': 'Ange ditt namn',
-  'gamewin.submit': 'Skicka'
+  'gamewin.submit': 'Spara poäng'
 };
 
 export default sv;

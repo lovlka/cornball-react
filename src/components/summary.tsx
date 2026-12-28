@@ -7,10 +7,10 @@ export function Summary() {
   return (
     <>
       <p className="score">
-        <FormattedMessage id="game.score" values={{ score }} />
+        <FormattedMessage id="summary.score" values={{ score }} />
       </p>
       <p className="moves">
-        <FormattedMessage id="game.moves" values={{ moves }} />
+        <FormattedMessage id="summary.moves" values={{ moves }} />
       </p>
     </>
   );

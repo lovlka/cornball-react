@@ -1,76 +1,119 @@
 main > nav {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.7rem 1.2rem;
+
+  @media (width <= 480px) {
+    gap: 0.8rem;
+  }
+
   color: #fff;
-  text-shadow: 0 0 0.2rem rgb(0 0 0 / 70%);
+
+  .hat {
+    flex: none;
+    width: 2.8rem;
+    height: auto;
+    filter: drop-shadow(0 2px 2px rgb(0 0 0 / 30%));
+    rotate: -6deg;
+  }
 
   ul {
-    margin: 0 0 0 0.5rem;
+    display: flex;
+    gap: 0.9rem;
+    margin: 0;
     padding: 0;
     list-style: none;
-    float: left;
-
-    li {
-      float: left;
-      margin: 0.8rem 0.5rem 0;
-    }
 
     button {
       display: block;
-      cursor: pointer;
       padding: 0;
-      color: #fff;
-      line-height: 2rem;
-      background: transparent;
       border: 0;
-      transition: transform 0.2s, opacity 0.2s;
+      border-radius: 50%;
+      color: #fff;
+      background: none;
+      cursor: pointer;
+      transition: scale 0.2s var(--ease), opacity 0.15s;
 
       svg {
         display: block;
         fill: currentcolor;
-        height: 2.4rem;
-        width: 2.4rem;
-        filter: drop-shadow(0 0 0.1rem rgb(0 0 0 / 40%));
+        width: 2.2rem;
+        height: 2.2rem;
+        filter: drop-shadow(0 1px 2px rgb(0 0 0 / 45%));
 
         @media (width <= 768px) {
-          height: 2rem;
           width: 2rem;
+          height: 2rem;
         }
       }
 
-      &:hover {
-        transform: scale(1.2);
+      &:hover:enabled {
+        scale: 1.2;
       }
 
       &:focus-visible {
-        outline: 2px solid #fff;
+        outline: 2px solid var(--straw);
         outline-offset: 2px;
-        border-radius: 0.3rem;
       }
 
       &:disabled {
         cursor: default;
         opacity: 0.5;
-        transform: none;
       }
     }
   }
 
-  section {
-    margin: 1rem 1.2rem;
+  .best {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-width: 0;
+    margin: 0;
+    white-space: nowrap;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 45%);
 
-    span {
-      margin-left: 1rem;
+    svg {
+      flex: none;
+      width: 1.1rem;
+      height: 1.1rem;
+      fill: var(--straw);
     }
 
-    &.highscore {
-      text-align: center;
+    @media (width <= 768px) {
+      display: none;
+    }
+  }
 
-      @media (width <= 768px) {
+  .status {
+    display: flex;
+    gap: 1.2rem;
+    margin: 0 0 0 auto;
+    white-space: nowrap;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 45%);
+
+    div {
+      display: flex;
+      gap: 0.35em;
+    }
+
+    dt::after {
+      content: ':';
+    }
+
+    dd {
+      margin: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (width <= 480px) {
+      gap: 0.8rem;
+
+      div:last-child {
         display: none;
       }
-    }
-
-    &.score {
-      float: right;
     }
   }
 }

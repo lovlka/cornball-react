@@ -74,7 +74,7 @@ describe('playing', () => {
     expect(store.getState().deck[14]!.id).toBe('s3');
     await act(() => user.click(screen.getByRole('button', { name: 'Undo last move' })));
     expect(store.getState().deck[25]!.id).toBe('s3');
-    expect(screen.getByText('Moves: 2')).toBeInTheDocument();
+    expect(within(screen.getByRole('navigation')).getByText('2')).toBeInTheDocument();
   });
 });
 
@@ -110,7 +110,7 @@ describe('winning', () => {
     const name = await within(dialog).findByRole('textbox', { name: 'Enter your name' });
     await act(() => user.type(name, 'Hat{Enter}'));
 
-    expect(await screen.findByText(/High score in \w+: Hat \(6,795\)/)).toBeInTheDocument();
+    expect(await screen.findByText(/Best in \w+: Hat, 6,795/)).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
@@ -133,7 +133,7 @@ describe('dialogs', () => {
     const { user } = await setup(boards.oneMoveFromWin);
     await act(() => user.click(screen.getByRole('button', { name: 'High score' })));
 
-    const dialog = await screen.findByRole('dialog', { name: 'Highscore' });
+    const dialog = await screen.findByRole('dialog', { name: 'High scores' });
     expect(await within(dialog).findAllByText('Hat')).toHaveLength(2);
     expect(within(dialog).getByRole('button', { name: 'Next month' })).toBeDisabled();
 

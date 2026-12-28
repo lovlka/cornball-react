@@ -7,13 +7,17 @@ const en = {
   'nav.statistics': 'Statistics',
   'nav.about': 'About',
 
-  'game.highscore': 'High score in {month}: {name} ({score, number})',
-  'game.round': 'Round: {round, number}/{rounds, number}',
-  'game.score': 'Score: {score, number}',
-  'game.moves': 'Moves: {moves, number}',
+  'game.highscore': 'Best in {month}: {name}, {score, number}',
+  'game.round': 'Round',
+  'game.roundof': '{round, number}/{rounds, number}',
+  'game.score': 'Score',
+  'game.moves': 'Moves',
+  'summary.score': 'Score: {score, number}',
+  'summary.moves': 'Moves: {moves, number}',
   'game.nextround': 'Next round',
   'game.playagain': 'Play again',
   'game.loading': 'Shuffling the cards…',
+  'game.rotate': 'Turn your phone sideways for bigger cards.',
 
   'card.label': '{value, select, 11 {Jack} 12 {Queen} 13 {King} other {{value}}} of {suit, select, h {hearts} s {spades} d {diamonds} other {clubs}}',
   'gap.label': 'Gap, row {row, number}, position {column, number}',
@@ -25,9 +29,11 @@ const en = {
   'about.help': 'Drag a card to the right gap or double-click the card to automatically find the right place. Click on a gap and the right card for that gap will flash.',
   'about.contact': 'Become a fan of The Cornball on Facebook! There you have the opportunity to make comments or get in touch with me. Thank you for playing The Cornball!',
 
-  'highscore.title': 'Highscore',
-  'highscore.alltime': 'All time high',
-  'highscore.month': 'Best in {month}',
+  'highscore.title': 'High scores',
+  'highscore.empty': 'No scores yet this month.',
+  'highscore.none': 'No scores yet.',
+  'highscore.alltime': 'All time',
+  'highscore.month': '{month}',
   'highscore.previous': 'Previous month',
   'highscore.next': 'Next month',
 
@@ -47,7 +53,7 @@ const en = {
   'gamewin.highscore': 'You made it to the high score list! Enter your name to send your score.',
   'gamewin.nohighscore': 'Unfortunately you did not get a high score this time.',
   'gamewin.placeholder': 'Enter your name',
-  'gamewin.submit': 'Submit'
+  'gamewin.submit': 'Save score'
 };
 
 export type MessageId = keyof typeof en;

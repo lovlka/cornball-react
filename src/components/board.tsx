@@ -1,9 +1,9 @@
 import { DndContext, PointerSensor, pointerWithin, rectIntersection, useDraggable, useDroppable, useSensor, useSensors, type CollisionDetection, type DragEndEvent } from '@dnd-kit/core';
 import clsx from 'clsx';
-import { useEffect, useRef, useState } from 'react';
-import { useIntl } from 'react-intl';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { FormattedMessage, useIntl } from 'react-intl';
 import { useGame, useGameStore } from '../game/context';
-import { COLUMNS, findCards, isCorrectGap, isGap } from '../game/rules';
+import { COLUMNS, findCards, getStatus, isCorrectGap, isGap } from '../game/rules';
 import type { Card } from '../game/types';
 import { images, preloadImages } from './deck-images';
 import { Loader } from './loader';
@@ -48,13 +48,14 @@ interface CardProps {
 function CardSlot({ card, index, flash, onClick }: CardProps) {
   const intl = useIntl();
   const { setNodeRef, listeners, transform, isDragging } = useDraggable({ id: card.id, data: { index } satisfies SlotData });
+  // Only this offset may transform the button while it is held; the lift is on the image (see deck.css).
 
   return (
     <button
       type="button"
       ref={setNodeRef}
       className={clsx('card', { dragging: isDragging, placed: card.roundPlaced !== null }, flash)}
-      style={transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` } : undefined}
+      style={{ '--column': index % COLUMNS, 'transform': transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined } as CSSProperties}
       data-card={card.id}
       aria-label={intl.formatMessage({ id: 'card.label' }, { value: card.value, suit: card.suit })}
       onClick={(event) => onClick(index, event.detail === 0)}
@@ -92,7 +93,9 @@ function GapSlot({ card, index, target, flash, onClick }: GapProps) {
 export function Board() {
   const intl = useIntl();
   const store = useGameStore();
-  const { deck } = useGame();
+  const game = useGame();
+  const { deck } = game;
+  const won = getStatus(game) === 'won';
   const board = useRef<HTMLElement>(null);
 
   const [loading, setLoading] = useState(true);
@@ -180,7 +183,7 @@ export function Board() {
         onDragEnd={onDragEnd}
         onDragCancel={onDragEnd}
       >
-        <section id="deck" ref={board} className={clsx({ loading })}>
+        <section id="deck" ref={board} className={clsx({ loading, won })}>
           {deck.map((card, index) => (
             isGap(card)
               ? <GapSlot key={card.id} card={card} index={index} target={!!dragged && isCorrectGap(deck, index, dragged)} flash={flashes[card.id]} onClick={onGapClick} />
@@ -188,6 +191,7 @@ export function Board() {
           ))}
         </section>
       </DndContext>
+      <p className="rotate"><FormattedMessage id="game.rotate" /></p>
     </div>
   );
 }

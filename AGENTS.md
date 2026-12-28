@@ -34,7 +34,7 @@ Node 24 or later.
 | `src/components/` | The screen. `board.tsx` holds the drag and drop, `use-flip.ts` the card animations, `modal.tsx` the native `<dialog>`. |
 | `src/backend/` | High scores and statistics behind one `Backend` interface: `firestore.ts` in production, `local.ts` (localStorage) everywhere else. |
 | `src/i18n/` | `en.ts` is the source of truth for message ids; `sv.ts` must have the same keys. |
-| `src/styles/` | One CSS file per area, imported by `index.css`. Colours are custom properties in `variables.css`. |
+| `src/styles/` | One CSS file per area, imported by `index.css`. Colours and the typeface are custom properties in `variables.css`. |
 | `e2e/`, `scripts/` | Playwright tests; `board.ts` and `screenshot.ts`. |
 
 ## Conventions
@@ -53,6 +53,22 @@ Node 24 or later.
   handler or a `useState` initialiser, never during render.
 - Cards and gaps are `<button>`s and dialogs are `<dialog>`s. Keep them reachable by keyboard and
   labelled.
+
+## Look
+
+The palette is the straw hat on green felt: `--straw`, `--band` (the hat's red) and `--bark` (its
+outline) on `--felt`. One typeface, Familjen Grotesk, in two weights (500 and 700). Headings and
+text in dialogs are `--ink`; the one button that matters is `--felt` with white text. No serif, no
+green headings, no yellow buttons: Victor found they made the game look generated. Use the custom
+properties; do not introduce new colours or a second typeface without asking Victor.
+
+- The board always fits the screen: `#deck` sizes itself from its container (`deck.css`), and an
+  e2e test checks four screen sizes. Never give cards a fixed size.
+- Movement answers the player: cards fly where they were sent, a held card lifts, a wrong move
+  shakes. The only unprompted animation is the wave when the game is won. All of it is switched
+  off by `prefers-reduced-motion`.
+- The card faces are 180 x 251 PNGs in `src/assets/deck/`, soft on high-density screens. Replacing
+  them is a known wish, not something to do in passing.
 
 ## Commands
 
@@ -76,7 +92,8 @@ production high score list or counters. Do not add the production Firebase keys 
   (`move`, `autoMove`, `undo`, `newRound`, `newGame`, `load`).
 - `npm run screenshot` starts a server, opens the game in headless Chromium and saves a PNG. Flags:
   `--board open|solved|oneMoveFromWin|oneMoveFromStuck`, `--round n`, `--size 915x412`,
-  `--lang sv-SE`, `--eval "<js>"` to act before the shot (`cornball` is in scope), `--wait ms`.
+  `--lang sv-SE`, `--eval "<js>"` to act before the shot (`cornball` is in scope), `--wait ms`,
+  `--drag "s3 120 40"` to pick a card up and hold it that many pixels away.
   For example the win dialog: `--board oneMoveFromWin --eval "cornball.store.autoMove(51)"`.
 - Check a visual change at a desktop size and at a phone in landscape (`--size 915x412`), in both
   languages when texts changed. Read the PNG; do not assume.
