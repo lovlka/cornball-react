@@ -1,6 +1,6 @@
 import { DndContext, PointerSensor, pointerWithin, rectIntersection, useDraggable, useDroppable, useSensor, useSensors, type CollisionDetection, type DragEndEvent } from '@dnd-kit/core';
 import clsx from 'clsx';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useGame, useGameStore } from '../game/context';
 import { COLUMNS, findCards, getStatus, isCorrectGap, isGap } from '../game/rules';
@@ -38,6 +38,31 @@ const detectCollision: CollisionDetection = (args) => {
   return [];
 };
 
+const GLINT = [
+  { boxShadow: '0 0 0 0 rgb(246 201 127 / 0%)' },
+  { boxShadow: '0 0 0 0.22rem rgb(246 201 127 / 90%), 0 0 1.2rem 0.3rem rgb(246 201 127 / 45%)', offset: 0.3 },
+  { boxShadow: '0 0 0 0.5rem rgb(246 201 127 / 0%)' }
+];
+
+/**
+ * Marks the moment a card comes home: a glint of straw, running along the row when several
+ * land at once, and then the tint of a placed card. Started from here and not from the style
+ * sheet, because a CSS animation starts over whenever React moves the element to reorder the
+ * board, and placed cards would glint at moves that have nothing to do with them.
+ */
+function useHomecoming(node: RefObject<HTMLElement | null>, placed: boolean, column: number) {
+  const was = useRef(placed);
+  useEffect(() => {
+    const element = node.current;
+    if (element && placed && !was.current && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const delay = column * 40 + 250;
+      element.animate(GLINT, { pseudoElement: '::before', duration: 600, delay, easing: 'ease-out', fill: 'backwards' });
+      element.animate([{ opacity: 0 }, { opacity: 1 }], { pseudoElement: '::after', duration: 500, delay: delay + 200, easing: 'ease-out', fill: 'backwards' });
+    }
+    was.current = placed;
+  }, [node, placed, column]);
+}
+
 interface CardProps {
   card: Card;
   index: number;
@@ -47,14 +72,16 @@ interface CardProps {
 
 function CardSlot({ card, index, flash, onClick }: CardProps) {
   const intl = useIntl();
-  const { setNodeRef, listeners, transform, isDragging } = useDraggable({ id: card.id, data: { index } satisfies SlotData });
+  const { setNodeRef, listeners, transform, isDragging, node } = useDraggable({ id: card.id, data: { index } satisfies SlotData });
+  const placed = card.roundPlaced !== null;
+  useHomecoming(node, placed, index % COLUMNS);
   // Only this offset may transform the button while it is held; the lift is on the image (see deck.css).
 
   return (
     <button
       type="button"
       ref={setNodeRef}
-      className={clsx('card', { dragging: isDragging, placed: card.roundPlaced !== null }, flash)}
+      className={clsx('card', { dragging: isDragging, placed }, flash)}
       style={{ '--column': index % COLUMNS, 'transform': transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined } as CSSProperties}
       data-card={card.id}
       aria-label={intl.formatMessage({ id: 'card.label' }, { value: card.value, suit: card.suit })}

@@ -93,6 +93,27 @@ test('sends a card back when dropped on a gap it does not fit', async ({ page })
   await expect.poll(async () => (await four.boundingBox())!.x).toBeCloseTo(home.x, 0);
 });
 
+test('only a card that comes home glints', async ({ page }) => {
+  await open(page, boards.open);
+  const glinting = () => page.locator('#deck .card').evaluateAll((cards) => cards
+    .filter((card) => card.getAnimations({ subtree: true }).some((animation) => (animation.effect as KeyframeEffect).pseudoElement === '::before'))
+    .map((card) => card.getAttribute('data-card')));
+  const placed = () => page.locator('#deck .card.placed').evaluateAll((cards) => cards.map((card) => card.getAttribute('data-card')));
+
+  // Every legal move in turn: whatever React reorders, the cards already home stay quiet.
+  for (let move = 0; move < 4; move += 1) {
+    const before = await placed();
+    await page.evaluate(() => {
+      const { moves, store } = (window as unknown as { cornball: { moves: () => [number, number][]; store: { move: (from: number, to: number) => boolean } } }).cornball;
+      const [from, to] = moves().at(-1)!;
+      store.move(from, to);
+    });
+    const home = (await placed()).filter((id) => !before.includes(id));
+    expect((await glinting()).sort()).toEqual(home.sort());
+    await page.waitForFunction(() => document.getAnimations().length === 0);
+  }
+});
+
 test('double-click moves a card, undo takes it back', async ({ page }) => {
   await open(page, boards.open);
   await page.getByRole('button', { name: '3 of spades' }).dblclick();

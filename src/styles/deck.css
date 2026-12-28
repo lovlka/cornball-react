@@ -101,19 +101,15 @@
         background: rgb(11 74 46 / 34%);
         mix-blend-mode: multiply;
         transition: opacity 0.3s;
-        animation: appear 0.5s ease-out backwards;
-        animation-delay: calc(var(--column) * 40ms + 450ms);
       }
 
-      /* Coming home is marked by a glint of straw, running along the row when several land at once. */
+      /* Where the glint of a card coming home is drawn (see useHomecoming in board.tsx). */
       &::before {
         content: '';
         position: absolute;
         inset: 0;
         border-radius: var(--card-radius);
         pointer-events: none;
-        animation: glint 0.6s ease-out backwards;
-        animation-delay: calc(var(--column) * 40ms + 250ms);
       }
     }
 
