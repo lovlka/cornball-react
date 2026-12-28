@@ -6,6 +6,7 @@ import { useGame } from '../game/context';
 import { getStatus } from '../game/rules';
 import { About } from './about';
 import { Board } from './board';
+import { CELEBRATION_MS } from './finale';
 import { GameOver } from './gameover';
 import { GameWin } from './gamewin';
 import { HighScore } from './highscore';
@@ -16,9 +17,6 @@ import { Statistics } from './statistics';
 function loadTopScore(): Promise<Score | undefined> {
   return backend.highScores(currentPeriod()).then((scores) => scores[0], () => undefined);
 }
-
-/** How long the cards get to celebrate before the win dialog covers them. */
-const CELEBRATION_MS = 1500;
 
 function AfterCelebration({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);

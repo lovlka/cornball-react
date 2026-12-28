@@ -69,6 +69,14 @@ properties; do not introduce new colours or a second typeface without asking Vic
   comes home glints, the score jumps. Many cards at once (the first deal, a new round) leave one
   after the other. The only unprompted animation is the wave when the game is won. All of it is
   switched off by `prefers-reduced-motion`.
+- The same moments have a sound (`src/sound.ts`): paper when a card is lifted and put down, a note
+  when it comes home (rising along the row), a riffle for a deal, a run of notes per row and a
+  chord for a win. They are made with Web Audio, there are no sound files. Quiet and short; the
+  player can turn them off in the top bar. A new sound goes in `sound.ts` and is played from the
+  handler or animation it belongs to.
+- More than six cards moving at once is a deal: they are swept into a pile in the middle and
+  dealt out again. A won game ends with a finale (`finale.ts`): the rows light up one by one, then
+  the wave, then the dialog, where the score is counted up.
 - A CSS animation that should end uses `backwards`, not `both` or `forwards`: a filled animation
   never leaves `document.getAnimations()`, which the e2e tests wait on.
 - The card faces are SVGs in `src/assets/deck/`: Dmitry Fomin's "English pattern" deck from
@@ -93,6 +101,9 @@ Without a `.env` the game stores scores in localStorage, so playing locally neve
 production high score list or counters. Do not add the production Firebase keys to a local `.env`.
 
 - `?seed=<n>` deals a fixed game.
+- `?board=oneMoveFromWin` (or any other name in `fixtures.ts`) opens on a prepared position; on
+  the dev server, and anywhere with `?debug`. The quickest way to see the win: open that and
+  double-click the king of clubs.
 - `window.cornball` exists on the dev server, and anywhere with `?debug`:
   `print()` (the board as text), `moves()`, `setBoard(text)`, `setRound(n)` and `store`
   (`move`, `autoMove`, `undo`, `newRound`, `newGame`, `load`).
