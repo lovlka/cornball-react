@@ -9,11 +9,20 @@ function load(scores: Promise<Score[]>): Promise<Score[]> {
   return scores.catch((): Score[] => []);
 }
 
-function Rows({ scores }: { scores: Promise<Score[]> }) {
-  return use(scores).map(({ name, date, score }, index) => (
+function Rows({ scores, empty }: { scores: Promise<Score[]>; empty: 'highscore.empty' | 'highscore.none' }) {
+  const rows = use(scores);
+  if (rows.length === 0) {
+    return (
+      <tr className="empty">
+        <td colSpan={4}><FormattedMessage id={empty} /></td>
+      </tr>
+    );
+  }
+  return rows.map(({ name, date, score }, index) => (
     <tr key={index}>
+      <td className="rank">{index + 1}</td>
       <td>{name}</td>
-      <td><FormattedDate value={date} /></td>
+      <td className="date"><FormattedDate value={date} /></td>
       <td><FormattedNumber value={score} /></td>
     </tr>
   ));
@@ -32,22 +41,22 @@ export function HighScore({ onClose }: { onClose: () => void }) {
       <Suspense fallback={<Loader />}>
         <div className="row">
           <div className="column">
-            <table>
+            <table className="scores">
               <thead>
                 <tr>
-                  <th colSpan={3}><FormattedMessage id="highscore.alltime" /></th>
+                  <th colSpan={4}><FormattedMessage id="highscore.alltime" /></th>
                 </tr>
               </thead>
               <tbody>
-                <Rows scores={allTime} />
+                <Rows scores={allTime} empty="highscore.none" />
               </tbody>
             </table>
           </div>
           <div className="column">
-            <table>
+            <table className="scores">
               <thead>
                 <tr>
-                  <th colSpan={3}>
+                  <th colSpan={4}>
                     <nav>
                       <button type="button" onClick={() => show(addMonths(month.period, -1))} aria-label={intl.formatMessage({ id: 'highscore.previous' })}>
                         &laquo;
@@ -67,7 +76,7 @@ export function HighScore({ onClose }: { onClose: () => void }) {
               </thead>
               <tbody>
                 <Suspense>
-                  <Rows scores={month.scores} />
+                  <Rows scores={month.scores} empty="highscore.empty" />
                 </Suspense>
               </tbody>
             </table>

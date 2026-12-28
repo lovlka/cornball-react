@@ -3,29 +3,85 @@ table {
   padding: 0;
   width: 100%;
   border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
 
   th {
-    padding: 0.2rem;
-    font-weight: 500;
+    height: 2rem;
+    padding: 0 0 0.5rem;
+    vertical-align: top;
+    color: var(--felt-dark);
+    font-size: 1.15rem;
+    font-weight: 700;
     text-align: left;
+
+    /* Month names are lower case in Swedish. */
+    &::first-letter {
+      text-transform: uppercase;
+    }
   }
 
   tbody tr {
-    border-top: 1px solid var(--gray-lighter);
-  }
-
-  &.statistics tbody tr:first-child {
-    border-top: 0;
-    font-weight: 500;
+    border-top: 1px solid var(--rule);
   }
 
   td {
     margin: 0;
-    padding: 0.2rem;
+    padding: 0.3rem 0.2rem;
     text-align: right;
+    white-space: nowrap;
 
     &:first-child {
       text-align: left;
+    }
+  }
+
+  &.scores {
+    td:nth-child(2) {
+      width: 100%;
+      max-width: 0;
+      overflow: hidden;
+      text-align: left;
+      text-overflow: ellipsis;
+    }
+
+    .rank {
+      padding-right: 0.6rem;
+      color: var(--ink-soft);
+    }
+
+    .date {
+      padding-inline: 0.8rem;
+      color: var(--ink-soft);
+      font-size: 0.9em;
+    }
+
+    tr:first-child:not(.empty) td:nth-child(n + 2):not(.date) {
+      font-weight: 700;
+    }
+
+    .empty td {
+      padding: 0.8rem 0;
+      color: var(--ink-soft);
+      text-align: left;
+      white-space: normal;
+    }
+  }
+
+  &.statistics {
+    tbody tr:first-child {
+      border-top: 0;
+      color: var(--felt-dark);
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    td {
+      padding: 0.45rem 0.2rem;
+    }
+
+    td:last-child {
+      width: 6rem;
+      color: var(--ink-soft);
     }
   }
 }

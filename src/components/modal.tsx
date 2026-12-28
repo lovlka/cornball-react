@@ -40,11 +40,12 @@ export function Modal({ title, onClose, children }: Props) {
       }}
     >
       <div className="modal-content">
-        <button type="button" className="close" onClick={onClose} aria-label={intl.formatMessage({ id: 'modal.close' })}>
-          <Icon name="close" />
-        </button>
-        <h1 id={titleId}>{title}</h1>
-        <hr />
+        <header>
+          <h1 id={titleId}>{title}</h1>
+          <button type="button" className="close" onClick={onClose} aria-label={intl.formatMessage({ id: 'modal.close' })}>
+            <Icon name="close" />
+          </button>
+        </header>
         {children}
       </div>
     </dialog>

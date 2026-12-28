@@ -18,7 +18,8 @@ HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
   }
 };
 
-// ...and no layout, Web Animations or media queries.
+// ...and no layout, Web Animations or media queries. Tests run as if the
+// player asked for reduced motion, so nothing waits for an animation.
 HTMLElement.prototype.animate = () => new EventTarget() as Animation;
 HTMLElement.prototype.getAnimations = () => [];
-window.matchMedia = (query) => ({ matches: false, media: query }) as MediaQueryList;
+window.matchMedia = (query) => ({ matches: query.includes('reduce'), media: query }) as MediaQueryList;

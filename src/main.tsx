@@ -6,6 +6,7 @@ import { App } from './components/app';
 import { GameProvider } from './game/context';
 import { createGameStore } from './game/store';
 import { getMessages, resolveLanguage } from './i18n';
+import '@fontsource-variable/bitter';
 import './styles/index.css';
 
 function track(name: string): void {

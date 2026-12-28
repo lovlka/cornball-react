@@ -28,7 +28,7 @@ function Result({ highScores, onSaved }: { highScores: Promise<HighScore[]>; onS
     return (
       <div className="cta">
         <p><FormattedMessage id="gamewin.nohighscore" /></p>
-        <button type="button" onClick={() => store.newGame()}>
+        <button type="button" className="primary" onClick={() => store.newGame()}>
           <FormattedMessage id="game.playagain" />
         </button>
       </div>
@@ -51,7 +51,7 @@ function Result({ highScores, onSaved }: { highScores: Promise<HighScore[]>; onS
           value={name}
           onChange={(event) => setName(event.target.value)}
         />
-        <button type="submit"><FormattedMessage id="gamewin.submit" /></button>
+        <button type="submit" className="primary"><FormattedMessage id="gamewin.submit" /></button>
       </form>
     </>
   );

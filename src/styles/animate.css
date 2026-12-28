@@ -23,16 +23,20 @@
   }
 }
 
-@keyframes blink {
+@keyframes shake {
   0%,
-  50%,
   100% {
-    opacity: 1;
+    translate: 0;
   }
 
-  25%,
-  75% {
-    opacity: 0.4;
+  20%,
+  60% {
+    translate: -6% 0;
+  }
+
+  40%,
+  80% {
+    translate: 6% 0;
   }
 }
 
@@ -57,5 +61,28 @@
   50% {
     transform: scale(1);
     opacity: 1;
+  }
+}
+
+@keyframes beckon {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(246 201 127 / 0%);
+  }
+
+  50% {
+    box-shadow: 0 0 0 0.3rem rgb(246 201 127 / 25%);
+  }
+}
+
+/* The win: a wave runs through the rows, column by column. */
+@keyframes hop {
+  0%,
+  100% {
+    translate: 0;
+  }
+
+  40% {
+    translate: 0 -22%;
   }
 }
