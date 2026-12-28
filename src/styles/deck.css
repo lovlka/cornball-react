@@ -131,8 +131,11 @@
   .gap {
     border: max(1.5px, 0.14cqw) dashed rgb(246 201 127 / 50%);
     background: rgb(0 0 0 / 8%);
-    transition: background-color 0.15s, border-color 0.15s;
 
+    /*
+     * No transition on a gap's colours: after a drop the gap is in another slot, the one
+     * the card left, and a fading outline there looks like that slot lighting up.
+     */
     &.target {
       border-style: solid;
       border-color: var(--straw);
