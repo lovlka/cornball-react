@@ -58,12 +58,23 @@ test('drags a card into the gap it fits', async ({ page }) => {
   const held = (await three.boundingBox())!;
   expect(held.x + held.width / 2 - (from.x + from.width / 2)).toBeCloseTo(to.x + 30 - (from.x + 20), 0);
   expect(held.y + held.height / 2 - (from.y + from.height / 2)).toBeCloseTo(to.y + 30 - (from.y + 20), 0);
+  // After the drop the gap is where the card was, and is at once an ordinary gap: no outline fading out there.
+  await page.evaluate(() => {
+    const fades: string[] = [];
+    (window as unknown as { fades: string[] }).fades = fades;
+    document.addEventListener('transitionrun', (event) => {
+      if ((event.target as Element).classList.contains('gap')) {
+        fades.push(event.propertyName);
+      }
+    });
+  });
   await page.mouse.up();
 
   expect(await slotOf(page, 's3')).toBe(14);
   await expect(page.locator('.status')).toContainText(/Moves\s*1/);
   // The card settles exactly on its new slot once the drop animation is over.
   await expect.poll(async () => (await three.boundingBox())!.x).toBeCloseTo(to.x, 0);
+  expect(await page.evaluate(() => (window as unknown as { fades: string[] }).fades)).toEqual([]);
 });
 
 test('sends a card back when dropped on a gap it does not fit', async ({ page }) => {
