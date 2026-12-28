@@ -27,8 +27,8 @@ function play(element: HTMLElement, keyframes: Keyframe[], duration: number, del
 /** A card let go of mid-air: it is already lifted, so it only has to come down. */
 function settle(element: HTMLElement, dx: number, dy: number) {
   play(element, [
-    { transform: `translate(${dx}px, ${dy}px)`, scale: '1.07', rotate: '2deg', boxShadow: LIFTED, easing: EASE_OUT },
-    { transform: 'none', scale: '1', rotate: '0deg', boxShadow: RESTING }
+    { translate: `${dx}px ${dy}px`, scale: '1.07', rotate: '2deg', boxShadow: LIFTED, easing: EASE_OUT },
+    { translate: '0px 0px', scale: '1', rotate: '0deg', boxShadow: RESTING }
   ], clamp(140 + Math.hypot(dx, dy) * 0.5, 160, 320), 0);
 }
 
@@ -37,18 +37,18 @@ function fly(element: HTMLElement, dx: number, dy: number, delay: number) {
   const distance = Math.hypot(dx, dy);
   const reach = distance / element.offsetWidth;
   play(element, [
-    { transform: `translate(${dx}px, ${dy}px)`, scale: '1', rotate: '0deg', boxShadow: RESTING, easing: EASE_OUT },
+    { translate: `${dx}px ${dy}px`, scale: '1', rotate: '0deg', boxShadow: RESTING, easing: EASE_OUT },
     { scale: String(1 + clamp(0.04 + reach * 0.012, 0, 0.12)), rotate: `${clamp(-dx / element.offsetWidth, -4, 4)}deg`, boxShadow: LIFTED, offset: 0.4, easing: EASE_IN },
-    { transform: 'none', scale: '1', rotate: '0deg', boxShadow: RESTING }
+    { translate: '0px 0px', scale: '1', rotate: '0deg', boxShadow: RESTING }
   ], clamp(240 + reach * 28, 260, 520), delay);
 }
 
 /** The first cards on the table: dealt from the top left corner, one after the other. */
 function deal(element: HTMLElement, index: number) {
   play(element, [
-    { transform: `translate(${-element.offsetLeft}px, ${-element.offsetTop - element.offsetHeight / 2}px)`, opacity: 0, rotate: '-8deg', easing: EASE_OUT },
+    { translate: `${-element.offsetLeft}px ${-element.offsetTop - element.offsetHeight / 2}px`, opacity: 0, rotate: '-8deg', easing: EASE_OUT },
     { opacity: 1, offset: 0.4 },
-    { transform: 'none', opacity: 1, rotate: '0deg' }
+    { translate: '0px 0px', opacity: 1, rotate: '0deg' }
   ], 380, index * 9);
 }
 
