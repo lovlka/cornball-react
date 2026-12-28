@@ -36,6 +36,8 @@ export interface GameState {
   locked: number;
   /** The last move, if it can still be undone. */
   undo: Move | null;
+  /** The deck as it was before that move, so that an undo also gives back the rounds the cards were placed in. */
+  before: Card[] | null;
 }
 
 export type GameStatus = 'playing' | 'roundOver' | 'won' | 'lost';

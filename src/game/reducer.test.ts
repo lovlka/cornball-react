@@ -60,6 +60,26 @@ describe('undo', () => {
   });
 });
 
+describe('undo of a broken run', () => {
+  const board = `
+    2h 3h 4h 5h 6h 7h 8h 9h Th Jh Qh Kh __
+    __ 2s 4s 5s 6s 7s 8s 9s Ts Js Qs Ks 3s
+    2d 3d 4d 5d 6d 7d 8d 9d Td Jd Qd Kd __
+    2c 3c 4c 5c 6c 7c 8c 9c Tc Jc Qc Kc __
+  `;
+
+  it('gives the cards back the round they were placed in', () => {
+    // The hearts were placed in round 1; in round 3 their two is moved away and back.
+    const state = reducer(gameFrom(board), { type: 'load', state: { ...gameFrom(board), round: 3 } });
+    expect(state.deck[1]!.roundPlaced).toBe(1);
+    const moved = reducer(state, { type: 'move', from: 0, to: 13 });
+    expect(moved.deck[1]!.roundPlaced).toBeNull();
+    const undone = reducer(moved, { type: 'undo' });
+    expect(undone.deck[1]!.roundPlaced).toBe(1);
+    expect(undone.score).toBe(state.score - 10);
+  });
+});
+
 describe('newRound', () => {
   const stuck = reducer(gameFrom(boards.oneMoveFromStuck), { type: 'move', from: 12, to: 1 });
 
@@ -80,6 +100,22 @@ describe('newRound', () => {
     });
     expect(formatBoard(next.deck)).not.toBe(formatBoard(stuck.deck));
     expect(next.score).toBeLessThan(stuck.score);
+  });
+
+  it('never deals a round with nothing to move', () => {
+    for (let seed = 1; seed <= 300; seed += 1) {
+      let state = newGame(seed);
+      expect(getStatus(state)).toBe('playing');
+      for (let step = 0; step < 2000 && getStatus(state) !== 'won' && getStatus(state) !== 'lost'; step += 1) {
+        if (getStatus(state) === 'roundOver') {
+          state = reducer(state, { type: 'newRound' });
+          expect(['playing', 'won']).toContain(getStatus(state));
+        } else {
+          const moves = legalMoves(state.deck).filter(({ from }) => !(state.deck[from]!.value === 2 && from % 13 === 0));
+          state = reducer(state, { type: 'move', ...moves[step % moves.length]! });
+        }
+      }
+    }
   });
 
   it('is reproducible from the seed', () => {
