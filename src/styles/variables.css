@@ -12,10 +12,10 @@
   --band: #ef4135;
   --bark: #4a2a10;
   --paper: #fffdf7;
-  --ink: #23301f;
-  --ink-soft: #66705f;
+  --ink: #1c1f1c;
+  --ink-soft: #6a6f69;
   --rule: #e9e4d6;
-  --font: 'Bitter Variable', 'Rockwell', 'Georgia', serif;
+  --font: 'Familjen Grotesk Variable', 'Helvetica Neue', 'Arial', sans-serif;
   --card-radius: 6% / 4.3%;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
