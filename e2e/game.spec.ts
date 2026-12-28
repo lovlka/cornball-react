@@ -130,6 +130,23 @@ test('a click on a gap points out the card that fits', async ({ page }) => {
   await expect(page.getByRole('button', { name: '3 of hearts' })).toHaveClass(/hint/);
 });
 
+test('a new game is dealt in the order of the board', async ({ page }) => {
+  await open(page);
+  await page.waitForFunction(() => document.getAnimations().length === 0);
+  await page.evaluate(() => (window as unknown as { cornball: { store: { newGame: (seed: number) => void } } }).cornball.store.newGame(7));
+  await page.waitForFunction(() => document.getAnimations().length > 0);
+
+  // When each card leaves the pile, as a share of its own animation: later for every next card.
+  const leaves = await page.locator('#deck .card').evaluateAll((cards) => cards.map((card) => {
+    const flight = card.getAnimations().find((animation) => animation.id === 'flip')!;
+    const timing = flight.effect!.getComputedTiming();
+    return (flight.effect as KeyframeEffect).getKeyframes()[3]!.computedOffset * (timing.duration as number);
+  }));
+  expect(leaves).toHaveLength(48);
+  expect(leaves).toEqual([...leaves].sort((one, other) => one - other));
+  expect(new Set(leaves).size).toBe(48);
+});
+
 test('a stuck round is reshuffled, Esc included', async ({ page }) => {
   await open(page, boards.oneMoveFromStuck);
   await page.getByRole('button', { name: '3 of hearts' }).dblclick();
