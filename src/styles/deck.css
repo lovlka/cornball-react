@@ -81,6 +81,7 @@
       width: 100%;
       height: 100%;
       border-radius: var(--card-radius);
+      background: var(--paper);
       box-shadow: 0 1px 1px rgb(0 0 0 / 30%), 0 2px 5px rgb(0 0 0 / 22%);
       pointer-events: none;
       transition: translate 0.15s var(--ease), box-shadow 0.15s, scale 0.15s var(--ease), rotate 0.15s var(--ease);

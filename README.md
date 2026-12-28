@@ -31,3 +31,6 @@ High scores and statistics are stored in Firestore when `FIREBASE_API_KEY`, `FIR
 `FIRESTORE_PROJECT_ID` are set (see `.env.example`), and in the browser's localStorage otherwise.
 
 [AGENTS.md](./AGENTS.md) describes the code, the conventions and the tools for working on it.
+
+The card faces are adapted from Dmitry Fomin's "English pattern" deck on Wikimedia Commons, released
+under CC0.
