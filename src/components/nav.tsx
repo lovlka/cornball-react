@@ -36,7 +36,7 @@ function GameStatus() {
       </div>
       <div className="score">
         <dt><FormattedMessage id="game.score" /></dt>
-        <dd><FormattedNumber value={score} /></dd>
+        <dd key={score}><FormattedNumber value={score} /></dd>
       </div>
       <div>
         <dt><FormattedMessage id="game.moves" /></dt>

@@ -86,3 +86,30 @@
     translate: 0 -22%;
   }
 }
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes glint {
+  0% {
+    box-shadow: 0 0 0 0 rgb(246 201 127 / 0%);
+  }
+
+  30% {
+    box-shadow: 0 0 0 0.22rem rgb(246 201 127 / 90%), 0 0 1.2rem 0.3rem rgb(246 201 127 / 45%);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0.5rem rgb(246 201 127 / 0%);
+  }
+}
+
+@keyframes bump {
+  from {
+    scale: 1.35;
+    color: var(--straw);
+  }
+}

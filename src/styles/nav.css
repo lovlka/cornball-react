@@ -108,6 +108,12 @@ main > nav {
       font-variant-numeric: tabular-nums;
     }
 
+    /* The score is re-created when it changes, which makes it jump. */
+    .score dd {
+      animation: bump 0.45s var(--ease) backwards;
+      transform-origin: left center;
+    }
+
     @media (width <= 480px) {
       gap: 0.8rem;
 

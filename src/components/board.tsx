@@ -168,7 +168,7 @@ export function Board() {
     }
   };
 
-  useFlip(board, deck, release, dragging);
+  useFlip(board, deck, release, !loading, dragging);
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 
