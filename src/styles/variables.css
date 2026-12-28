@@ -1,0 +1,21 @@
+/*
+ * The palette comes from the straw hat: its straw, its red band and the brown
+ * of its outline, on the green felt of a card table.
+ * Breakpoints, repeated in the media queries: 420px (sm), 768px (md), 1024px (lg).
+ */
+:root {
+  --felt-dark: #0b4a2e;
+  --felt: #14683f;
+  --felt-light: #1f8552;
+  --straw: #f6c97f;
+  --straw-dark: #e3ad55;
+  --band: #ef4135;
+  --bark: #4a2a10;
+  --paper: #fffdf7;
+  --ink: #1c1f1c;
+  --ink-soft: #6a6f69;
+  --rule: #e9e4d6;
+  --font: 'Familjen Grotesk Variable', 'Helvetica Neue', 'Arial', sans-serif;
+  --card-radius: 6% / 4.3%;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}

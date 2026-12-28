@@ -1,0 +1,171 @@
+.modal {
+  box-sizing: border-box;
+  width: 42rem;
+  max-width: calc(100% - 3rem);
+  max-height: calc(100% - 3rem);
+  padding: 0;
+  border: 0;
+  border-radius: 1rem;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 10%), 0 1.5rem 4rem rgb(0 0 0 / 45%);
+  overflow: auto;
+  opacity: 1;
+  translate: 0;
+  transition: opacity 0.2s, translate 0.25s var(--ease);
+
+  @starting-style {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+
+  &::backdrop {
+    background: rgb(5 30 18 / 60%);
+    backdrop-filter: blur(3px);
+  }
+
+  .modal-content {
+    padding: 1.8rem 2rem 2rem;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.2rem;
+  }
+
+  h1 {
+    margin: 0;
+    color: var(--ink);
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .close {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    margin-right: -0.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: var(--ink-soft);
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+
+    svg {
+      height: 1.6rem;
+      width: 1.6rem;
+    }
+
+    &:hover {
+      color: var(--ink);
+      background: var(--rule);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--felt);
+    }
+  }
+
+  .row {
+    display: flex;
+    align-items: flex-start;
+    gap: 2.5rem;
+
+    .column {
+      flex: 1;
+      min-width: 0;
+    }
+
+    @media (width <= 560px) {
+      flex-direction: column;
+      gap: 1.5rem;
+
+      .column {
+        width: 100%;
+      }
+    }
+  }
+
+  .center {
+    text-align: center;
+  }
+
+  p {
+    max-width: 65ch;
+    margin: 0 0 1rem;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    &.score {
+      margin: 1.2rem 0 0;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 2.2rem;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    &.placed {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    &.moves {
+      margin: 0 0 1.4rem;
+      color: var(--ink-soft);
+      font-size: 1.1rem;
+    }
+  }
+
+  .center p {
+    margin-inline: auto;
+  }
+
+  .cta {
+    margin-top: 1.6rem;
+  }
+
+  nav {
+    float: right;
+    display: flex;
+    gap: 0.2rem;
+
+    button {
+      width: 1.9rem;
+      height: 1.9rem;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      color: var(--ink);
+      background: transparent;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 1.2rem;
+      line-height: 1;
+
+      &:hover:enabled {
+        background: var(--rule);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--felt);
+      }
+
+      &:disabled {
+        cursor: default;
+        opacity: 0.3;
+      }
+    }
+  }
+}

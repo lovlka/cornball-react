@@ -1,0 +1,75 @@
+form {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 1.2rem;
+
+  input[type='text'] {
+    width: 15rem;
+    max-width: 100%;
+    padding: 0.7rem 1rem;
+    border: 2px solid var(--rule);
+    border-radius: 0.6rem;
+    color: var(--ink);
+    background: #fff;
+
+    &::placeholder {
+      color: var(--ink-soft);
+    }
+
+    &:focus-visible {
+      outline: none;
+      border-color: var(--felt);
+    }
+  }
+}
+
+/* The way out next to it. */
+.secondary {
+  cursor: pointer;
+  margin-right: 0.6rem;
+  padding: 0.7rem 1.2rem;
+  border: 0;
+  border-radius: 0.6rem;
+  color: var(--ink);
+  background: none;
+  font-weight: 700;
+  font-size: 1.1rem;
+  transition: background-color 0.15s;
+
+  &:hover {
+    background: var(--rule);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--felt);
+    outline-offset: 2px;
+  }
+}
+
+/* The one thing to do next in a dialog. */
+.primary {
+  cursor: pointer;
+  padding: 0.7rem 1.6rem;
+  border: 0;
+  border-radius: 0.6rem;
+  color: #fff;
+  background: var(--felt);
+  font-weight: 700;
+  font-size: 1.1rem;
+  transition: translate 0.1s, background-color 0.15s;
+
+  &:hover {
+    background: var(--felt-dark);
+  }
+
+  &:active {
+    translate: 0 0.1rem;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--felt);
+    outline-offset: 2px;
+  }
+}

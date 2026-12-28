@@ -1,0 +1,233 @@
+#game {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  margin: 0 1.2rem 1.2rem;
+  container-type: size;
+
+  .rotate {
+    display: none;
+  }
+
+  @media (orientation: portrait) and (width <= 600px) {
+    align-content: center;
+    gap: 2rem;
+
+    .rotate {
+      display: block;
+      margin: 0;
+      color: #fff;
+      text-align: center;
+    }
+  }
+}
+
+#deck {
+  --gap: clamp(2px, 0.65cqw, 10px);
+
+  /*
+   * As wide as the space allows, unless four rows of cards (180 x 251 each)
+   * would then be taller than it; never bigger than 150px a card.
+   */
+  --fit-height: calc((100cqh - 3 * var(--gap)) * 13 * 180 / (4 * 251) + 12 * var(--gap));
+
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(13, 1fr);
+  gap: var(--gap);
+  width: min(100cqw, var(--fit-height), 13 * 150px + 12 * var(--gap));
+  -webkit-touch-callout: none;
+  user-select: none;
+
+  &.loading {
+    display: none;
+  }
+
+  .card,
+  .gap {
+    position: relative;
+    display: block;
+    box-sizing: border-box;
+    aspect-ratio: 180 / 251;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    touch-action: none;
+    line-height: 0;
+    border-radius: var(--card-radius);
+    z-index: 1;
+    -webkit-tap-highlight-color: transparent;
+
+    &:focus-visible {
+      outline: 2px solid var(--straw);
+      outline-offset: 2px;
+      z-index: 2;
+    }
+  }
+
+  /*
+   * The button only ever moves; everything that lifts a card (rising on hover, growing and
+   * turning when held, its shadow) happens to the image inside it. The drag library measures
+   * the button while it is held, and a button that grows under it lands a few pixels off.
+   */
+  .card {
+    cursor: grab;
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: var(--card-radius);
+      background: var(--paper);
+      box-shadow: 0 1px 1px rgb(0 0 0 / 30%), 0 2px 5px rgb(0 0 0 / 22%);
+      pointer-events: none;
+      transition: translate 0.15s var(--ease), box-shadow 0.15s, scale 0.15s var(--ease), rotate 0.15s var(--ease);
+    }
+
+    /* The back of the card, seen only while it is in the pile during a deal (see use-flip.ts). */
+    .back {
+      position: absolute;
+      inset: 0;
+      border: max(2px, 0.3cqw) solid var(--paper);
+      border-radius: var(--card-radius);
+      background:
+        repeating-linear-gradient(45deg, rgb(255 255 255 / 14%) 0 1px, transparent 1px 0.45rem),
+        repeating-linear-gradient(-45deg, rgb(0 0 0 / 14%) 0 1px, transparent 1px 0.45rem),
+        var(--band);
+      box-shadow: 0 1px 1px rgb(0 0 0 / 30%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /*
+     * Cards that are home step back, so the eye goes to what is left to do: a tint of felt,
+     * and a check in the middle, the size and weight of the cross in a locked gap.
+     */
+    &.placed {
+      img {
+        box-shadow: 0 1px 1px rgb(0 0 0 / 30%);
+      }
+
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: var(--card-radius);
+        background:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 13l6.5 6.5L22 5' fill='none' stroke='%230b4a2e' stroke-opacity='.55' stroke-width='1.4'/%3E%3C/svg%3E") center / 34% no-repeat,
+          rgb(11 74 46 / 34%);
+        mix-blend-mode: multiply;
+        transition: opacity 0.3s;
+      }
+
+      /* Where the glint of a card coming home is drawn (see useHomecoming in board.tsx). */
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: var(--card-radius);
+        pointer-events: none;
+      }
+    }
+
+    @media (hover: hover) {
+      &:hover:not(.placed, .dragging) img {
+        translate: 0 -3%;
+        box-shadow: 0 2px 2px rgb(0 0 0 / 25%), 0 6px 12px rgb(0 0 0 / 28%);
+      }
+    }
+
+    /* The card that fits the gap that was clicked: it rises for a moment, as if offered. */
+    &.hint {
+      animation: offer 0.9s var(--ease) backwards;
+      z-index: 3;
+
+      img {
+        box-shadow: 0 0.3rem 0.5rem rgb(0 0 0 / 25%), 0 0.9rem 1.6rem rgb(0 0 0 / 30%);
+      }
+    }
+
+    &.error {
+      animation: shake 0.35s ease-in-out backwards;
+    }
+
+    &.dragging {
+      cursor: grabbing;
+      z-index: 100;
+
+      &::after {
+        opacity: 0;
+      }
+
+      img {
+        scale: 1.07;
+        rotate: 2deg;
+        box-shadow: 0 0.4rem 0.6rem rgb(0 0 0 / 25%), 0 1.2rem 2rem rgb(0 0 0 / 35%);
+      }
+    }
+  }
+
+  /* A gap is a slot stitched into the felt. */
+  .gap {
+    border: max(1.5px, 0.14cqw) dashed rgb(246 201 127 / 85%);
+    background: rgb(0 0 0 / 8%);
+
+    /* Behind a king or another gap nothing fits: the outline fades and the slot is crossed out. */
+    &.locked {
+      border-color: rgb(246 201 127 / 28%);
+
+      &::before {
+        --line: rgb(246 201 127 / 45%);
+        --half: max(0.75px, 0.07cqw);
+        --from: calc(50% - var(--half));
+        --to: calc(50% + var(--half));
+
+        content: '';
+        position: absolute;
+        inset: 0;
+        width: 34%;
+        aspect-ratio: 1;
+        margin: auto;
+        background:
+          linear-gradient(45deg, transparent var(--from), var(--line) var(--from) var(--to), transparent var(--to)),
+          linear-gradient(-45deg, transparent var(--from), var(--line) var(--from) var(--to), transparent var(--to));
+      }
+    }
+
+    /*
+     * No transition on a gap's colours: after a drop the gap is in another slot, the one
+     * the card left, and a fading outline there looks like that slot lighting up.
+     */
+    &.target,
+    &.hint {
+      border-style: solid;
+      border-color: var(--straw);
+      background: rgb(246 201 127 / 12%);
+    }
+
+    &.target {
+      animation: beckon 1.2s ease-in-out infinite;
+    }
+
+    &.highlight {
+      background: rgb(246 201 127 / 38%);
+    }
+
+    &.error {
+      border: max(2px, 0.18cqw) solid var(--band);
+      animation: shake 0.35s ease-in-out backwards;
+    }
+  }
+
+  &.won .card::after {
+    opacity: 0;
+  }
+
+  &.won .card {
+    animation: hop 0.55s var(--ease) both;
+    animation-delay: calc(var(--column) * 45ms + var(--wave, 250ms));
+  }
+}

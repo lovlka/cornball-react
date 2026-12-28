@@ -1,0 +1,125 @@
+main > nav {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.7rem 1.2rem;
+
+  @media (width <= 480px) {
+    gap: 0.8rem;
+  }
+
+  color: #fff;
+
+  .hat {
+    flex: none;
+    width: 2.8rem;
+    height: auto;
+    filter: drop-shadow(0 2px 2px rgb(0 0 0 / 30%));
+    rotate: -6deg;
+  }
+
+  ul {
+    display: flex;
+    gap: 0.9rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    button {
+      display: block;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      color: #fff;
+      background: none;
+      cursor: pointer;
+      transition: scale 0.2s var(--ease), opacity 0.15s;
+
+      svg {
+        display: block;
+        width: 1.6rem;
+        height: 1.6rem;
+        filter: drop-shadow(0 1px 2px rgb(0 0 0 / 45%));
+
+        @media (width <= 768px) {
+          width: 1.5rem;
+          height: 1.5rem;
+        }
+      }
+
+      &:hover:enabled {
+        scale: 1.2;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--straw);
+        outline-offset: 2px;
+      }
+
+      &:disabled {
+        cursor: default;
+        opacity: 0.5;
+      }
+    }
+  }
+
+  .best {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-width: 0;
+    margin: 0;
+    white-space: nowrap;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 45%);
+
+    svg {
+      flex: none;
+      width: 1.1rem;
+      height: 1.1rem;
+      fill: var(--straw);
+      stroke: var(--straw);
+    }
+
+    @media (width <= 768px) {
+      display: none;
+    }
+  }
+
+  .status {
+    display: flex;
+    gap: 1.2rem;
+    margin: 0 0 0 auto;
+    white-space: nowrap;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 45%);
+
+    div {
+      display: flex;
+      gap: 0.35em;
+    }
+
+    dt::after {
+      content: ':';
+    }
+
+    dd {
+      margin: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* The score is re-created when it changes, which makes it jump. */
+    .score dd {
+      animation: bump 0.45s var(--ease) backwards;
+      transform-origin: left center;
+    }
+
+    @media (width <= 480px) {
+      gap: 0.8rem;
+
+      div:last-child {
+        display: none;
+      }
+    }
+  }
+}

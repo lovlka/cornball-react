@@ -1,0 +1,73 @@
+@keyframes offer {
+  0%,
+  100% {
+    translate: 0;
+    scale: 1;
+  }
+
+  25%,
+  75% {
+    translate: 0 -9%;
+    scale: 1.07;
+  }
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    translate: 0;
+  }
+
+  20%,
+  60% {
+    translate: -6% 0;
+  }
+
+  40%,
+  80% {
+    translate: 6% 0;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(0.6);
+    opacity: 0.5;
+  }
+
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes beckon {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(246 201 127 / 0%);
+  }
+
+  50% {
+    box-shadow: 0 0 0 0.3rem rgb(246 201 127 / 25%);
+  }
+}
+
+/* The win: a wave runs through the rows, column by column. */
+@keyframes hop {
+  0%,
+  100% {
+    translate: 0;
+  }
+
+  40% {
+    translate: 0 -22%;
+  }
+}
+
+@keyframes bump {
+  from {
+    scale: 1.35;
+    color: var(--straw);
+  }
+}
