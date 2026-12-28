@@ -1,0 +1,76 @@
+import { Suspense, use, useState, type SyntheticEvent } from 'react';
+import { FormattedMessage, useIntl } from 'react-intl';
+import { backend, type HighScore } from '../backend';
+import { currentPeriod } from '../backend/period';
+import { useGame, useGameStore } from '../game/context';
+import { Loader } from './loader';
+import { Modal } from './modal';
+import { Summary } from './summary';
+
+/** A score makes the list while the month has fewer than ten, or when it beats one of them. */
+function qualifies(score: number, highScores: HighScore[]): boolean {
+  return highScores.length < 10 || highScores.some((item) => score > item.score);
+}
+
+function Result({ highScores, onSaved }: { highScores: Promise<HighScore[]>; onSaved: () => void }) {
+  const intl = useIntl();
+  const store = useGameStore();
+  const { score } = useGame();
+  const [name, setName] = useState('');
+
+  const submit = (event: SyntheticEvent) => {
+    event.preventDefault();
+    void backend.saveHighScore(name.trim(), score).then(onSaved, () => undefined);
+    store.newGame();
+  };
+
+  if (!qualifies(score, use(highScores))) {
+    return (
+      <div className="cta">
+        <p><FormattedMessage id="gamewin.nohighscore" /></p>
+        <button type="button" onClick={() => store.newGame()}>
+          <FormattedMessage id="game.playagain" />
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <FormattedMessage id="gamewin.highscore" />
+      <form onSubmit={submit}>
+        <input
+          type="text"
+          name="name"
+          autoFocus
+          required
+          maxLength={30}
+          autoComplete="nickname"
+          placeholder={intl.formatMessage({ id: 'gamewin.placeholder' })}
+          aria-label={intl.formatMessage({ id: 'gamewin.placeholder' })}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
+        <button type="submit"><FormattedMessage id="gamewin.submit" /></button>
+      </form>
+    </>
+  );
+}
+
+export function GameWin({ onSaved }: { onSaved: () => void }) {
+  const intl = useIntl();
+  const store = useGameStore();
+  const [highScores] = useState(() => backend.highScores(currentPeriod()).catch((): HighScore[] => []));
+
+  return (
+    <Modal title={intl.formatMessage({ id: 'gamewin.title' })} onClose={() => store.newGame()}>
+      <article className="center">
+        <p><FormattedMessage id="gamewin.description" /></p>
+        <Summary />
+        <Suspense fallback={<Loader />}>
+          <Result highScores={highScores} onSaved={onSaved} />
+        </Suspense>
+      </article>
+    </Modal>
+  );
+}

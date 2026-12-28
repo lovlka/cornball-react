@@ -1,0 +1,12 @@
+/* Breakpoints, repeated in the media queries: 420px (sm), 768px (md), 1024px (lg). */
+:root {
+  --bg-dark: #005630;
+  --bg-light: #095;
+  --cta-dark: #2d78bd;
+  --cta-light: #5697d3;
+  --gray: #ccc;
+  --gray-light: #ddd;
+  --gray-lighter: #eee;
+  --text-color: #333;
+  --card-radius: 7%;
+}

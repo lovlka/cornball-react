@@ -1,0 +1,32 @@
+form {
+  margin-top: 1rem;
+
+  input,
+  button {
+    color: inherit;
+    background: inherit;
+    font: inherit;
+    padding: 0.5rem 1rem;
+    border-radius: 0.3rem;
+    border: 1px solid var(--gray-light);
+  }
+
+  input[type='text'] {
+    width: 15rem;
+    max-width: 100%;
+
+    &::placeholder {
+      color: var(--gray);
+    }
+  }
+
+  button {
+    margin: 0 0 0 0.5rem;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:active {
+      background: var(--gray-lighter);
+    }
+  }
+}
