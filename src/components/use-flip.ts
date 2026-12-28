@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { isGap } from '../game/rules';
 import type { Card } from '../game/types';
-import { sound } from '../sound';
 
 export interface Release {
   id: string;
@@ -40,15 +39,12 @@ function settle(element: HTMLElement, dx: number, dy: number) {
     { translate: `${dx}px ${dy}px`, easing: EASE_OUT },
     { translate: '0px 0px' }
   ], duration, 0);
-  sound.land(duration * 0.5);
 }
 
 /** A card sent on its way: it rises, leans into the journey and lands. The further, the higher and the longer. */
 function fly(element: HTMLElement, dx: number, dy: number) {
   const distance = Math.hypot(dx, dy);
   const reach = distance / element.offsetWidth;
-  sound.lift();
-  sound.land(clamp(240 + reach * 28, 260, 520) * 0.85);
   const options = play(element, [
     { translate: `${dx}px ${dy}px`, scale: '1', rotate: '0deg', easing: EASE_OUT },
     { scale: String(1 + clamp(0.04 + reach * 0.012, 0, 0.12)), rotate: `${clamp(-dx / element.offsetWidth, -4, 4)}deg`, offset: 0.4, easing: EASE_IN },
@@ -161,7 +157,6 @@ export function useFlip(boardRef: RefObject<HTMLElement | null>, deck: readonly 
           order += 1;
         }
       });
-      sound.deal(order, DEAL_FLIGHT * 0.6, DEAL_STAGGER);
       return;
     }
 
@@ -197,8 +192,6 @@ export function useFlip(boardRef: RefObject<HTMLElement | null>, deck: readonly 
 
     if (flights.length > DEAL_FROM) {
       flights.forEach(({ element, index, dx, dy }, order) => redeal(container, element, index, dx, dy, order));
-      sound.gather();
-      sound.deal(flights.length, GATHER + PILE_REST + DEAL_FLIGHT * 0.6, DEAL_STAGGER);
     } else {
       flights.forEach(({ element, dx, dy }) => fly(element, dx, dy));
     }

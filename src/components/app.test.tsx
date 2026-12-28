@@ -31,14 +31,6 @@ async function setup(board: string, round = 1) {
 }
 
 describe('playing', () => {
-  it('turns the sound off and on, and remembers it', async () => {
-    const { user } = await setup(boards.open);
-    await act(() => user.click(screen.getByRole('button', { name: 'Turn sound off' })));
-    expect(localStorage.getItem('cornball.muted')).toBe('1');
-    await act(() => user.click(screen.getByRole('button', { name: 'Turn sound on' })));
-    expect(localStorage.getItem('cornball.muted')).toBe('0');
-  });
-
   it('moves a card to its gap on double-click', async () => {
     const { store, user } = await setup(boards.oneMoveFromStuck);
     expect(screen.getByRole('button', { name: 'Undo last move' })).toBeDisabled();

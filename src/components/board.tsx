@@ -3,12 +3,11 @@ import clsx from 'clsx';
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useGame, useGameStore } from '../game/context';
-import { COLUMNS, ROWS, findCards, getStatus, isCorrectGap, isGap, isLockedGap } from '../game/rules';
+import { COLUMNS, findCards, getStatus, isCorrectGap, isGap, isLockedGap } from '../game/rules';
 import type { Card } from '../game/types';
 import { images, preloadImages } from './deck-images';
 import { FINALE_CARD_MS, FINALE_ROW_MS, FINALE_WAVE_MS } from './finale';
 import { Loader } from './loader';
-import { sound } from '../sound';
 import { useFlip, type Release } from './use-flip';
 
 type Flash = 'hint' | 'error';
@@ -58,7 +57,6 @@ function useHomecoming(node: RefObject<HTMLElement | null>, placed: boolean, col
     const element = node.current;
     if (element && placed && !was.current && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const delay = column * 40 + 250;
-      sound.home(column, delay);
       element.animate(GLINT, { pseudoElement: '::before', duration: 600, delay, easing: 'ease-out', fill: 'backwards' });
       element.animate([{ opacity: 0 }, { opacity: 1 }], { pseudoElement: '::after', duration: 500, delay: delay + 200, easing: 'ease-out', fill: 'backwards' });
     }
@@ -66,7 +64,7 @@ function useHomecoming(node: RefObject<HTMLElement | null>, placed: boolean, col
   }, [node, placed, column]);
 }
 
-/** The end of a won game: each finished row lights up from the two to the king, to a rising run of notes. */
+/** The end of a won game: each finished row lights up from the two to the king. */
 function useFinale(board: RefObject<HTMLElement | null>, won: boolean) {
   useEffect(() => {
     const container = board.current;
@@ -77,10 +75,6 @@ function useFinale(board: RefObject<HTMLElement | null>, won: boolean) {
       const delay = Math.floor(index / COLUMNS) * FINALE_ROW_MS + (index % COLUMNS) * FINALE_CARD_MS;
       element.animate(GLINT, { pseudoElement: '::before', duration: 600, delay, easing: 'ease-out', fill: 'backwards' });
     });
-    for (let row = 0; row < ROWS; row += 1) {
-      sound.row(row, row * FINALE_ROW_MS, FINALE_CARD_MS);
-    }
-    sound.win(FINALE_WAVE_MS);
   }, [board, won]);
 }
 
@@ -163,9 +157,6 @@ export function Board() {
   }, []);
 
   const flash = (indexes: number[], kind: Flash) => {
-    if (kind === 'error') {
-      sound.error();
-    }
     const ids = indexes.map((index) => deck[index]!.id);
     setFlashes((current) => ({ ...current, ...Object.fromEntries(ids.map((id) => [id, kind])) }));
     ids.forEach((id) => {
@@ -235,10 +226,7 @@ export function Board() {
         sensors={sensors}
         collisionDetection={detectCollision}
         autoScroll={false}
-        onDragStart={({ active }) => {
-          sound.lift();
-          setDragging(String(active.id));
-        }}
+        onDragStart={({ active }) => setDragging(String(active.id))}
         onDragEnd={onDragEnd}
         onDragCancel={onDragEnd}
       >

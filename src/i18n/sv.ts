@@ -8,8 +8,6 @@ const sv: Messages = {
   'nav.highscore': 'Visa topplista',
   'nav.statistics': 'Visa statistik',
   'nav.about': 'Om Lantisen',
-  'nav.mute': 'Stäng av ljudet',
-  'nav.unmute': 'Slå på ljudet',
 
   'game.highscore': 'Bäst i {month}: {name}, {score, number}',
   'game.round': 'Omgång',

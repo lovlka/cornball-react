@@ -1,9 +1,8 @@
-import { Suspense, use, useSyncExternalStore } from 'react';
+import { Suspense, use } from 'react';
 import { FormattedMessage, FormattedNumber, useIntl } from 'react-intl';
 import type { HighScore } from '../backend';
 import { useGame, useGameStore } from '../game/context';
 import { getStatus } from '../game/rules';
-import { isMuted, onMutedChange, setMuted } from '../sound';
 import { Hat } from './hat';
 import { Icon, type IconName } from './icon';
 import { formatScore } from './score';
@@ -11,7 +10,7 @@ import { formatScore } from './score';
 export type Dialog = 'highscore' | 'statistics' | 'about' | 'newgame';
 
 interface ItemProps {
-  id: Exclude<IconName, 'close' | 'sound' | 'muted'>;
+  id: Exclude<IconName, 'close'>;
   action: () => void;
   disabled?: boolean;
 }
@@ -23,19 +22,6 @@ function NavItem({ id, action, disabled }: ItemProps) {
     <li>
       <button type="button" title={title} aria-label={title} onClick={action} disabled={disabled}>
         <Icon name={id} />
-      </button>
-    </li>
-  );
-}
-
-function SoundToggle() {
-  const muted = useSyncExternalStore(onMutedChange, isMuted);
-  const title = useIntl().formatMessage({ id: muted ? 'nav.unmute' : 'nav.mute' });
-
-  return (
-    <li>
-      <button type="button" title={title} aria-label={title} aria-pressed={!muted} onClick={() => setMuted(!muted)}>
-        <Icon name={muted ? 'muted' : 'sound'} />
       </button>
     </li>
   );
@@ -101,7 +87,6 @@ export function Nav({ topScore, onOpen }: Props) {
         <NavItem id="highscore" action={() => onOpen('highscore')} />
         <NavItem id="statistics" action={() => onOpen('statistics')} />
         <NavItem id="about" action={() => onOpen('about')} />
-        <SoundToggle />
       </ul>
       <Suspense>
         <TopScore topScore={topScore} />
