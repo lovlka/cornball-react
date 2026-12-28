@@ -20,15 +20,20 @@ const DEAL_STAGGER = 14;
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 function play(element: HTMLElement, keyframes: Keyframe[], duration: number, delay: number) {
+  const options = { id: 'flip', duration, delay, fill: 'backwards' } as const;
   element.getAnimations().filter((animation) => animation.id === 'flip').forEach((animation) => animation.cancel());
-  element.animate(keyframes.map((keyframe) => ({ ...keyframe, zIndex: 50 })), { id: 'flip', duration, delay, fill: 'backwards' });
+  element.animate(keyframes.map((keyframe) => ({ ...keyframe, zIndex: 50 })), options);
+  return options;
 }
 
-/** A card let go of mid-air: it is already lifted, so it only has to come down. */
+/**
+ * A card let go of mid-air only has to come home: it is already lifted, and the
+ * style sheet takes the lift off its image as soon as it is no longer held.
+ */
 function settle(element: HTMLElement, dx: number, dy: number) {
   play(element, [
-    { translate: `${dx}px ${dy}px`, scale: '1.07', rotate: '2deg', boxShadow: LIFTED, easing: EASE_OUT },
-    { translate: '0px 0px', scale: '1', rotate: '0deg', boxShadow: RESTING }
+    { translate: `${dx}px ${dy}px`, easing: EASE_OUT },
+    { translate: '0px 0px' }
   ], clamp(140 + Math.hypot(dx, dy) * 0.5, 160, 320), 0);
 }
 
@@ -36,11 +41,19 @@ function settle(element: HTMLElement, dx: number, dy: number) {
 function fly(element: HTMLElement, dx: number, dy: number, delay: number) {
   const distance = Math.hypot(dx, dy);
   const reach = distance / element.offsetWidth;
-  play(element, [
-    { translate: `${dx}px ${dy}px`, scale: '1', rotate: '0deg', boxShadow: RESTING, easing: EASE_OUT },
-    { scale: String(1 + clamp(0.04 + reach * 0.012, 0, 0.12)), rotate: `${clamp(-dx / element.offsetWidth, -4, 4)}deg`, boxShadow: LIFTED, offset: 0.4, easing: EASE_IN },
-    { translate: '0px 0px', scale: '1', rotate: '0deg', boxShadow: RESTING }
+  const options = play(element, [
+    { translate: `${dx}px ${dy}px`, scale: '1', rotate: '0deg', easing: EASE_OUT },
+    { scale: String(1 + clamp(0.04 + reach * 0.012, 0, 0.12)), rotate: `${clamp(-dx / element.offsetWidth, -4, 4)}deg`, offset: 0.4, easing: EASE_IN },
+    { translate: '0px 0px', scale: '1', rotate: '0deg' }
   ], clamp(240 + reach * 28, 260, 520), delay);
+  // The shadow belongs to the image inside the button (see deck.css).
+  const image = element.firstElementChild;
+  image?.getAnimations().filter((animation) => animation.id === 'flip').forEach((animation) => animation.cancel());
+  image?.animate([
+    { boxShadow: RESTING, easing: EASE_OUT },
+    { boxShadow: LIFTED, offset: 0.4, easing: EASE_IN },
+    { boxShadow: RESTING }
+  ], options);
 }
 
 /** The first cards on the table: dealt from the top left corner, one after the other. */
