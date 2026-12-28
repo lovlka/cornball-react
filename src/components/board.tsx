@@ -48,13 +48,15 @@ interface CardProps {
 function CardSlot({ card, index, flash, onClick }: CardProps) {
   const intl = useIntl();
   const { setNodeRef, listeners, transform, isDragging } = useDraggable({ id: card.id, data: { index } satisfies SlotData });
+  // The offset goes in `translate`, not `transform`: a held card is also scaled and turned, and
+  // those would scale and turn a transform's offset with it, so the card drifts off the pointer.
 
   return (
     <button
       type="button"
       ref={setNodeRef}
       className={clsx('card', { dragging: isDragging, placed: card.roundPlaced !== null }, flash)}
-      style={{ '--column': index % COLUMNS, 'transform': transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined } as CSSProperties}
+      style={{ '--column': index % COLUMNS, 'translate': transform ? `${transform.x}px ${transform.y}px` : undefined } as CSSProperties}
       data-card={card.id}
       aria-label={intl.formatMessage({ id: 'card.label' }, { value: card.value, suit: card.suit })}
       onClick={(event) => onClick(index, event.detail === 0)}

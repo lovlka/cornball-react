@@ -54,6 +54,10 @@ test('drags a card into the gap it fits', async ({ page }) => {
   const to = (await gap.boundingBox())!;
   await page.mouse.move(to.x + 30, to.y + 30, { steps: 8 });
   await expect(gap).toHaveClass(/highlight/);
+  // The card stays under the pointer however far it is carried.
+  const held = (await three.boundingBox())!;
+  expect(held.x + held.width / 2 - (from.x + from.width / 2)).toBeCloseTo(to.x + 30 - (from.x + 20), 0);
+  expect(held.y + held.height / 2 - (from.y + from.height / 2)).toBeCloseTo(to.y + 30 - (from.y + 20), 0);
   await page.mouse.up();
 
   expect(await slotOf(page, 's3')).toBe(14);
