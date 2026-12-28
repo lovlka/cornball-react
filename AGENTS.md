@@ -63,8 +63,10 @@ introduce new colours or a second typeface without asking Victor.
 - Movement answers the player: cards fly where they were sent, a held card lifts, a wrong move
   shakes. The only unprompted animation is the wave when the game is won. All of it is switched
   off by `prefers-reduced-motion`.
-- The card faces are 180 x 251 PNGs in `src/assets/deck/`, soft on high-density screens. Replacing
-  them is a known wish, not something to do in passing.
+- The card faces are SVGs in `src/assets/deck/`: Dmitry Fomin's "English pattern" deck from
+  Wikimedia Commons (CC0), with its outline removed (the card itself is CSS, on `--paper`), pressed
+  to 180 x 251 with `preserveAspectRatio="none"`, recoloured (`#df0000`, `#1156a1`, `#e2d200`) and
+  run through svgo. They have no background of their own.
 
 ## Commands
 
