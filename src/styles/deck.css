@@ -104,7 +104,7 @@
 
     /*
      * Cards that are home step back, so the eye goes to what is left to do: a tint of felt,
-     * and a check across the card like a watermark.
+     * and a check in the middle, the size and weight of the cross in a locked gap.
      */
     &.placed {
       img {
@@ -117,7 +117,7 @@
         inset: 0;
         border-radius: var(--card-radius);
         background:
-          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12.5l5 5L20 6.5' fill='none' stroke='%230b4a2e' stroke-opacity='.32' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 66% no-repeat,
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 13l6.5 6.5L22 5' fill='none' stroke='%230b4a2e' stroke-opacity='.55' stroke-width='1.4'/%3E%3C/svg%3E") center / 34% no-repeat,
           rgb(11 74 46 / 34%);
         mix-blend-mode: multiply;
         transition: opacity 0.3s;
