@@ -113,7 +113,7 @@
         position: absolute;
         inset: 0;
         border-radius: var(--card-radius);
-        background: rgb(11 74 46 / 34%);
+        background: rgb(11 74 46 / 17%);
         mix-blend-mode: multiply;
         transition: opacity 0.3s;
       }
