@@ -44,11 +44,16 @@ function isLockedGap(deck: readonly Card[], index: number): boolean {
   return previous.value === ACE || previous.value === KING;
 }
 
-/** Indexes of the cards that fit the gap, leaving out the ones already at their home slot. */
+/**
+ * Indexes of the cards that fit the gap. Twos already in the first column are left
+ * out: moving one to another row is legal but pointless. Any other card that fits is
+ * worth pointing out, also one that sits in the right column of the wrong row.
+ */
 export function findCards(deck: readonly Card[], gapIndex: number): number[] {
   const indexes: number[] = [];
   deck.forEach((card, index) => {
-    if (!isGap(card) && isCorrectGap(deck, gapIndex, card) && !isHomeSlot(card, index)) {
+    const twoAtHome = card.value === TWO && column(index) === 0;
+    if (!isGap(card) && isCorrectGap(deck, gapIndex, card) && !twoAtHome) {
       indexes.push(index);
     }
   });
