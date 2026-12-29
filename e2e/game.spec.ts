@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { boards } from '../src/game/fixtures.ts';
 
@@ -30,6 +31,32 @@ async function drag(page: Page, from: Locator, to: Locator) {
   await page.mouse.move(end.x + end.width / 2, end.y + end.height / 2, { steps: 8 });
   await page.mouse.up();
 }
+
+/** The addresses the page asks for at Sentry and Google Analytics; none of the requests leave the machine. */
+async function reports(page: Page): Promise<string[]> {
+  const hosts: string[] = [];
+  await page.route(/sentry|googletagmanager|google-analytics/, (route) => {
+    hosts.push(new URL(route.request().url()).hostname);
+    return route.abort();
+  });
+  return hosts;
+}
+
+test('reports no errors or visits from anywhere but the live site', async ({ page }) => {
+  const hosts = await reports(page);
+  await open(page);
+  expect(hosts).toEqual([]);
+});
+
+test('reports errors and visits from the live site', async ({ page }) => {
+  const hosts = await reports(page);
+  // The page as it is served, without the game: only the scripts in its head are of interest.
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8').replace(/<script type="module".*<\/script>/, '');
+  await page.route('https://cornball.se/', (route) => route.fulfill({ contentType: 'text/html', body: html }));
+  await page.route(/cornball\.se\/.+/, (route) => route.abort());
+  await page.goto('https://cornball.se/');
+  await expect.poll(() => hosts.sort()).toEqual(['js.sentry-cdn.com', 'www.googletagmanager.com']);
+});
 
 test('deals the same game for the same seed', async ({ page }) => {
   await open(page);
