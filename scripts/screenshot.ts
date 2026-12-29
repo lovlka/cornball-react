@@ -1,7 +1,7 @@
 // Screenshots the game, starting the dev server if none is running.
 //
 //   npm run screenshot -- [--out file.png] [--seed n] [--size 1280x800] [--lang sv-SE]
-//                         [--board solved|oneMoveFromWin|oneMoveFromStuck] [--round n]
+//                         [--board solved|oneMoveFromWin|oneMoveFromRow|oneMoveFromStuck] [--round n]
 //                         [--eval "js run in the page before the shot"] [--wait ms]
 //                         [--drag "s3 120 40"]  picks the card up and holds it dx,dy px away
 //

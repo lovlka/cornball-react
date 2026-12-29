@@ -1,0 +1,37 @@
+/* What flies when a row is finished or the game is won (see celebrate.ts). */
+.sparks,
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  overflow: hidden;
+  pointer-events: none;
+
+  i {
+    position: absolute;
+    display: block;
+    will-change: transform;
+  }
+}
+
+/* A spark is a star with four points. */
+.sparks i {
+  aspect-ratio: 1;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+}
+
+.confetti {
+  .straw {
+    top: 0;
+    width: 0.22rem;
+    height: 1.5rem;
+    border-radius: 0.1rem;
+  }
+
+  .bit {
+    top: 0;
+    width: 0.65rem;
+    height: 0.45rem;
+    border-radius: 0.08rem;
+  }
+}

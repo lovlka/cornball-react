@@ -71,7 +71,11 @@ properties; do not introduce new colours or a second typeface without asking Vic
   switched off by `prefers-reduced-motion`.
 - More than six cards moving at once is a deal: they are swept into a face-down pile at the
   bottom of the screen and dealt out again, turning over on the way. A won game ends with a finale (`finale.ts`): the rows light up one by one, then
-  the wave, then the dialog, where the score is counted up.
+  the wave, the hat is thrown and straw rains over the table, then the dialog, where the score is
+  counted up.
+- Celebration grows with how rare the moment is (`celebrate.ts`): a card that comes home glints,
+  a finished row glints from end to end, its king throws sparks and the hat nods, a won game gets
+  the finale. Nothing bigger than the glint for a single card, and no fireworks.
 - A CSS animation that should end uses `backwards`, not `both` or `forwards`: a filled animation
   never leaves `document.getAnimations()`, which the e2e tests wait on.
 - The icons (`icon.tsx`) are line icons with round ends, stroke 2 on a 24 grid, to go with the
@@ -107,14 +111,14 @@ Without a `.env` the game stores scores in localStorage, so playing locally neve
 production high score list or counters. Do not add the production Firebase keys to a local `.env`.
 
 - `?seed=<n>` deals a fixed game.
-- `?board=oneMoveFromWin` (or any other name in `fixtures.ts`) opens on a prepared position; on
+- `?board=oneMoveFromWin` (or `oneMoveFromRow`, or any other name in `fixtures.ts`) opens on a prepared position; on
   the dev server, and anywhere with `?debug`. The quickest way to see the win: open that and
   double-click the king of clubs.
 - `window.cornball` exists on the dev server, and anywhere with `?debug`:
   `print()` (the board as text), `moves()`, `setBoard(text)`, `setRound(n)` and `store`
   (`move`, `autoMove`, `undo`, `newRound`, `newGame`, `load`).
 - `npm run screenshot` starts a server, opens the game in headless Chromium and saves a PNG. Flags:
-  `--board open|solved|oneMoveFromWin|oneMoveFromStuck`, `--round n`, `--size 915x412`,
+  `--board open|solved|oneMoveFromWin|oneMoveFromRow|oneMoveFromStuck`, `--round n`, `--size 915x412`,
   `--lang sv-SE`, `--eval "<js>"` to act before the shot (`cornball` is in scope), `--wait ms`,
   `--drag "s3 120 40"` to pick a card up and hold it that many pixels away.
   For example the win dialog: `--board oneMoveFromWin --eval "cornball.store.autoMove(51)"`.

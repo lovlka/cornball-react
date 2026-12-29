@@ -5,5 +5,7 @@ export const FINALE_ROW_MS = 380;
 export const FINALE_CARD_MS = 28;
 /** When the last row has been run through and the wave starts (see `.won .card` in deck.css). */
 export const FINALE_WAVE_MS = ROWS * FINALE_ROW_MS + 300;
-/** How long the cards get to celebrate before the win dialog covers them: the rows, then the wave. */
-export const CELEBRATION_MS = FINALE_WAVE_MS + 1300;
+/** How long the table gets to celebrate before the win dialog covers it: the rows, then the wave, the hat and the straw. */
+export const CELEBRATION_MS = FINALE_WAVE_MS + 1700;
+/** When the glint along a finished row reaches its king, counted from the move that finished it. */
+export const ROW_DONE_MS = 250 + 11 * 40 + 120;
