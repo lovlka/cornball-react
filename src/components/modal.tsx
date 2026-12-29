@@ -6,10 +6,14 @@ interface Props {
   title: string;
   /** Called when the dialog is dismissed: the close button, Esc or the backdrop. */
   onClose: () => void;
+  /** How wide the dialog may get: `small` for a message, `large` for two columns. */
+  size?: 'small' | 'medium' | 'large';
+  /** Leave the close button out where a button in the dialog already does what it would. */
+  closeButton?: boolean;
   children: ReactNode;
 }
 
-export function Modal({ title, onClose, children }: Props) {
+export function Modal({ title, onClose, size = 'medium', closeButton = true, children }: Props) {
   const intl = useIntl();
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -28,7 +32,7 @@ export function Modal({ title, onClose, children }: Props) {
     // (StrictMode mounts twice) and must not dismiss anything.
     <dialog
       ref={ref}
-      className="modal"
+      className={`modal ${size}`}
       aria-labelledby={titleId}
       onClose={(event) => {
         if (!event.currentTarget.open) {
@@ -42,12 +46,12 @@ export function Modal({ title, onClose, children }: Props) {
       }}
     >
       <div className="modal-content">
-        <header>
-          <h1 id={titleId}>{title}</h1>
+        <h1 id={titleId}>{title}</h1>
+        {closeButton && (
           <button type="button" className="close" onClick={onClose} aria-label={intl.formatMessage({ id: 'modal.close' })}>
             <Icon name="close" />
           </button>
-        </header>
+        )}
         {children}
       </div>
     </dialog>

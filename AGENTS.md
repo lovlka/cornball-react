@@ -79,6 +79,11 @@ properties; do not introduce new colours or a second typeface without asking Vic
 - A placed card has a tint of felt and a watermark check; Victor found the tint alone too vague.
 - A gap that can be filled has a dashed straw outline; a locked one has a faded
   outline and a faint cross.
+- Dialogs (`modal.css`) are set on one left edge, nothing centred, in three sizes of type: the
+  heading, the text and the score. A dialog that ends on a button which does what closing would
+  (round over, game over, win, new game) has no close button (`closeButton={false}`); the others
+  have it in the corner, level with the heading. `Summary` shows how the game stands, with the
+  board in small: one pip per card, filled where the card is in place.
 - In a dialog the button to press next has `data-autofocus`.
 - The card faces are SVGs in `src/assets/deck/`: Dmitry Fomin's "English pattern" deck from
   Wikimedia Commons (CC0), with its outline removed (the card itself is CSS, on `--paper`), pressed

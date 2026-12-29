@@ -37,7 +37,7 @@ export function HighScore({ onClose }: { onClose: () => void }) {
   const monthName = intl.formatDate(periodDate(month.period), { month: 'long', year: 'numeric' });
 
   return (
-    <Modal title={intl.formatMessage({ id: 'highscore.title' })} onClose={onClose}>
+    <Modal title={intl.formatMessage({ id: 'highscore.title' })} onClose={onClose} size="large">
       <Suspense fallback={<Loader />}>
         <div className="row">
           <div className="column">

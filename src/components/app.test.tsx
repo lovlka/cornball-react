@@ -106,7 +106,7 @@ describe('end of a round', () => {
 
     const dialog = await screen.findByRole('dialog', { name: 'End of round 1' });
     expect(within(dialog).getByRole('button', { name: 'Next round' })).toHaveFocus();
-    expect(within(dialog).getByText('Cards in place: 46 of 48')).toBeInTheDocument();
+    expect(within(dialog).getByText('46 of 48')).toBeInTheDocument();
     await act(() => user.click(within(dialog).getByRole('button', { name: 'Next round' })));
     expect(store.getState().round).toBe(2);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -129,7 +129,7 @@ describe('winning', () => {
     await act(() => user.dblClick(screen.getByRole('button', { name: 'King of clubs' })));
 
     const dialog = await screen.findByRole('dialog', { name: 'Congratulations!' });
-    expect(within(dialog).getByText('Score: 6,795')).toBeInTheDocument();
+    expect(within(dialog).getByText('6,795')).toBeInTheDocument();
     const name = await within(dialog).findByRole('textbox', { name: 'Enter your name' });
     await act(() => user.type(name, 'Hat{Enter}'));
 

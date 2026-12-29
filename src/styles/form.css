@@ -1,13 +1,12 @@
 form {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 0.6rem;
   margin-top: 1.2rem;
 
   input[type='text'] {
-    width: 15rem;
-    max-width: 100%;
+    flex: 1;
+    min-width: 10rem;
     padding: 0.7rem 1rem;
     border: 2px solid var(--rule);
     border-radius: 0.6rem;
@@ -28,14 +27,13 @@ form {
 /* The way out next to it. */
 .secondary {
   cursor: pointer;
-  margin-right: 0.6rem;
   padding: 0.7rem 1.2rem;
   border: 0;
   border-radius: 0.6rem;
   color: var(--ink);
   background: none;
   font-weight: 700;
-  font-size: 1.1rem;
+  font-size: 1rem;
   transition: background-color 0.15s;
 
   &:hover {
@@ -57,7 +55,7 @@ form {
   color: #fff;
   background: var(--felt);
   font-weight: 700;
-  font-size: 1.1rem;
+  font-size: 1rem;
   transition: translate 0.1s, background-color 0.15s;
 
   &:hover {

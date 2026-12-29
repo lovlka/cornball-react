@@ -9,11 +9,11 @@ export function GameOver() {
   const onNewGame = () => store.newGame();
 
   return (
-    <Modal title={intl.formatMessage({ id: 'gameover.title' })} onClose={onNewGame}>
-      <article className="center">
+    <Modal title={intl.formatMessage({ id: 'gameover.title' })} onClose={onNewGame} size="small" closeButton={false}>
+      <article>
         <p><FormattedMessage id="gameover.description" /></p>
         <Summary />
-        <div className="cta">
+        <div className="actions">
           <button type="button" className="primary" data-autofocus onClick={onNewGame}>
             <FormattedMessage id="game.playagain" />
           </button>

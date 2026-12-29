@@ -10,7 +10,7 @@ table {
     padding: 0 0 0.5rem;
     vertical-align: top;
     color: var(--ink);
-    font-size: 1.15rem;
+    font-size: 1rem;
     font-weight: 700;
     text-align: left;
 
@@ -31,7 +31,12 @@ table {
     white-space: nowrap;
 
     &:first-child {
+      padding-left: 0;
       text-align: left;
+    }
+
+    &:last-child {
+      padding-right: 0;
     }
   }
 
@@ -52,7 +57,7 @@ table {
     .date {
       padding-inline: 0.8rem;
       color: var(--ink-soft);
-      font-size: 0.9em;
+      font-size: 1em;
     }
 
     tr:first-child:not(.empty) td:nth-child(n + 2):not(.date) {
@@ -70,13 +75,19 @@ table {
   &.statistics {
     tbody tr:first-child {
       border-top: 0;
+    }
+
+    tbody tr:first-child:not(.empty) {
       color: var(--ink);
-      font-size: 1.15rem;
       font-weight: 700;
     }
 
+    .empty td {
+      color: var(--ink-soft);
+    }
+
     td {
-      padding: 0.45rem 0.2rem;
+      padding-block: 0.45rem;
     }
 
     td:last-child {

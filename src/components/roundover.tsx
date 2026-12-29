@@ -9,11 +9,11 @@ export function RoundOver() {
   const { round } = useGame();
 
   return (
-    <Modal title={intl.formatMessage({ id: 'roundover.title' }, { round })} onClose={store.newRound}>
-      <article className="center">
+    <Modal title={intl.formatMessage({ id: 'roundover.title' }, { round })} onClose={store.newRound} size="small" closeButton={false}>
+      <article>
         <p><FormattedMessage id="roundover.description" /></p>
         <Summary />
-        <div className="cta">
+        <div className="actions">
           <button type="button" className="primary" data-autofocus onClick={store.newRound}>
             <FormattedMessage id="game.nextround" />
           </button>
