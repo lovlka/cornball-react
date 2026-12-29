@@ -30,6 +30,11 @@ export default defineConfig(
     extends: [reactHooks.configs.flat.recommended, reactRefresh.configs.vite]
   },
   {
+    files: ['src/sw.js'],
+    extends: [tseslint.configs.disableTypeChecked],
+    languageOptions: { globals: { ...globals.serviceworker, CACHE: 'readonly', FILES: 'readonly' } }
+  },
+  {
     files: ['scripts/**', 'e2e/**', '*.config.{js,ts}'],
     languageOptions: { globals: globals.node }
   }

@@ -40,3 +40,8 @@ createRoot(document.getElementById('cornball')!).render(
     </IntlProvider>
   </StrictMode>
 );
+
+// Only a build has a service worker (see src/sw.js). Without one the game works as before.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => undefined);
+}

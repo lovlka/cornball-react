@@ -12,7 +12,18 @@ function qualifies(score: number, highScores: HighScore[]): boolean {
   return highScores.length < 10 || highScores.some((item) => score > item.score);
 }
 
-function Result({ highScores, onSaved }: { highScores: Promise<HighScore[]>; onSaved: () => void }) {
+/** How long to wait for the list before asking for a name anyway. */
+const PATIENCE_MS = 4000;
+
+/** The best of the month, or undefined when the list cannot be reached. */
+function loadHighScores(): Promise<HighScore[] | undefined> {
+  return Promise.race([
+    backend.highScores(currentPeriod()).catch(() => undefined),
+    new Promise<undefined>((resolve) => setTimeout(resolve, PATIENCE_MS))
+  ]);
+}
+
+function Result({ highScores, onSaved }: { highScores: Promise<HighScore[] | undefined>; onSaved: () => void }) {
   const intl = useIntl();
   const store = useGameStore();
   const { score } = useGame();
@@ -20,11 +31,12 @@ function Result({ highScores, onSaved }: { highScores: Promise<HighScore[]>; onS
 
   const submit = (event: SyntheticEvent) => {
     event.preventDefault();
-    void backend.saveHighScore(name.trim(), score).then(onSaved, () => undefined);
+    void backend.saveHighScore(name.trim(), score).then((sent) => sent && onSaved());
     store.newGame();
   };
 
-  if (!qualifies(score, use(highScores))) {
+  const list = use(highScores);
+  if (list && !qualifies(score, list)) {
     return (
       <>
         <p><FormattedMessage id="gamewin.nohighscore" /></p>
@@ -39,7 +51,7 @@ function Result({ highScores, onSaved }: { highScores: Promise<HighScore[]>; onS
 
   return (
     <>
-      <p><FormattedMessage id="gamewin.highscore" /></p>
+      <p><FormattedMessage id={list ? 'gamewin.highscore' : 'gamewin.unavailable'} /></p>
       <form onSubmit={submit}>
         <input
           type="text"
@@ -62,7 +74,7 @@ function Result({ highScores, onSaved }: { highScores: Promise<HighScore[]>; onS
 export function GameWin({ onSaved }: { onSaved: () => void }) {
   const intl = useIntl();
   const store = useGameStore();
-  const [highScores] = useState(() => backend.highScores(currentPeriod()).catch((): HighScore[] => []));
+  const [highScores] = useState(loadHighScores);
 
   return (
     <Modal title={intl.formatMessage({ id: 'gamewin.title' })} onClose={() => store.newGame()} size="small" closeButton={false}>

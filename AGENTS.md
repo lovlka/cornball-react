@@ -32,10 +32,11 @@ Node 24 or later.
 | --- | --- |
 | `src/game/` | The rules. Pure TypeScript, no React, no DOM: `rules.ts`, `reducer.ts`, `store.ts`, `text.ts` (board notation), `fixtures.ts` (test positions). |
 | `src/components/` | The screen. `board.tsx` holds the drag and drop, `use-flip.ts` the card animations, `modal.tsx` the native `<dialog>`. |
-| `src/backend/` | High scores and statistics behind one `Backend` interface: `firestore.ts` in production, `local.ts` (localStorage) everywhere else. |
+| `src/backend/` | High scores and statistics behind one `Backend` interface: `firestore.ts` in production, `local.ts` (localStorage) everywhere else. `outbox.ts` holds high scores until they have arrived. |
+| `src/sw.js` | The service worker; `scripts/service-worker.ts` is the Vite plugin that builds it. |
 | `src/i18n/` | `en.ts` is the source of truth for message ids; `sv.ts` must have the same keys. |
 | `src/styles/` | One CSS file per area, imported by `index.css`. Colours and the typeface are custom properties in `variables.css`. |
-| `e2e/`, `scripts/` | Playwright tests; `board.ts` and `screenshot.ts`. |
+| `e2e/`, `scripts/` | Playwright tests (`offline.spec.ts` runs against a build, the rest against the dev server); `board.ts` and `screenshot.ts`. |
 
 ## Conventions
 
@@ -53,6 +54,19 @@ Node 24 or later.
   handler or a `useState` initialiser, never during render.
 - Cards and gaps are `<button>`s and dialogs are `<dialog>`s. Keep them reachable by keyboard and
   labelled.
+
+## Without a connection
+
+- The service worker keeps every built file in a cache, so the game opens and plays offline. It
+  exists only in a build (`npm run build && npm run preview`, on :1236), never on the dev server.
+- Each build with any change gets a cache of its own. A new version is fetched in the background and
+  takes over when the game is opened after all its tabs are closed; a reload is not enough. Do not
+  add `skipWaiting`: an open page would lose the chunks it has yet to load.
+- A high score is written to the outbox (localStorage) before it is sent and removed when it has
+  arrived, with the date it was made. What is left is sent at the start and on the `online` event,
+  under the same document id, so it cannot be entered twice. Counters are best effort.
+- A list that fails to load says so; it is never shown as empty.
+- The icons `icon-*.png` and `apple-touch-icon.png` are the hat of `hat.tsx` on `--felt`.
 
 ## Look
 

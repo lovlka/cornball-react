@@ -1,7 +1,7 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { backend } from '../backend';
 import { GameProvider } from '../game/context';
 import { boards, gameFrom } from '../game/fixtures';
@@ -147,6 +147,52 @@ describe('winning', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Congratulations!' });
     expect(await within(dialog).findByText(/did not get a high score/)).toBeInTheDocument();
     expect(within(dialog).queryByRole('textbox')).not.toBeInTheDocument();
+  });
+});
+
+describe('without a connection', () => {
+  const offline = () => Promise.reject(new Error('offline'));
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('takes the name for the score although the list cannot be reached', async () => {
+    vi.spyOn(backend, 'highScores').mockImplementation(offline);
+    const save = vi.spyOn(backend, 'saveHighScore').mockResolvedValue(false);
+    const { store, user } = await setup(boards.oneMoveFromWin);
+    await act(() => user.dblClick(screen.getByRole('button', { name: 'King of clubs' })));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Congratulations!' });
+    expect(await within(dialog).findByText(/sent when you are back online/)).toBeInTheDocument();
+    await act(() => user.type(within(dialog).getByRole('textbox', { name: 'Enter your name' }), 'Hat{Enter}'));
+    expect(save).toHaveBeenCalledWith('Hat', 6795);
+    expect(store.getState().moves).toBe(0);
+  });
+
+  it('says that the high scores and the statistics cannot be loaded', async () => {
+    vi.spyOn(backend, 'highScores').mockImplementation(offline);
+    vi.spyOn(backend, 'allTimeHigh').mockImplementation(offline);
+    vi.spyOn(backend, 'statistics').mockImplementation(offline);
+    const { user } = await setup(boards.oneMoveFromWin);
+    await act(() => user.click(screen.getByRole('button', { name: 'High score' })));
+    const scores = await screen.findByRole('dialog', { name: 'High scores' });
+    expect(await within(scores).findByText(/can't be loaded/)).toBeInTheDocument();
+    expect(within(scores).queryByText(/No scores yet/)).not.toBeInTheDocument();
+    await act(() => user.click(within(scores).getByRole('button', { name: 'Close' })));
+
+    await act(() => user.click(screen.getByRole('button', { name: 'Statistics' })));
+    const statistics = await screen.findByRole('dialog', { name: 'Statistics' });
+    expect(await within(statistics).findByText(/can't be loaded/)).toBeInTheDocument();
+  });
+
+  it('sends what is waiting when the connection is back', async () => {
+    await setup(boards.oneMoveFromWin);
+    const send = vi.spyOn(backend, 'sendWaiting');
+    // eslint-disable-next-line @typescript-eslint/require-await
+    await act(async () => {
+      window.dispatchEvent(new Event('online'));
+    });
+    expect(send).toHaveBeenCalledTimes(1);
   });
 });
 

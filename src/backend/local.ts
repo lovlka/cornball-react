@@ -1,4 +1,3 @@
-import { currentPeriod, today } from './period';
 import type { Backend, HighScore, Statistic } from './types';
 
 interface Data {
@@ -28,9 +27,9 @@ export function createLocalBackend(storage: Pick<Storage, 'getItem' | 'setItem'>
   return {
     highScores: (period) => Promise.resolve(read().highscore.filter((item) => item.period === period).sort(byScore).slice(0, 10)),
     allTimeHigh: () => Promise.resolve(read().highscore.sort(byScore).slice(0, 10)),
-    saveHighScore: (name, score) => {
+    saveHighScore: (entry) => {
       const data = read();
-      data.highscore.push({ name, score, date: today(), period: currentPeriod() });
+      data.highscore.push(entry);
       write(data);
       return Promise.resolve();
     },

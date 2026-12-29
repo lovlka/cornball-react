@@ -1,6 +1,5 @@
 import { initializeApp, type FirebaseOptions } from 'firebase/app';
-import { addDoc, collection, doc, getDocs, getFirestore, increment, limit, orderBy, query, updateDoc, where, type Query } from 'firebase/firestore/lite';
-import { currentPeriod, today } from './period';
+import { collection, doc, getDoc, getDocs, getFirestore, increment, limit, orderBy, query, setDoc, updateDoc, where, type Query } from 'firebase/firestore/lite';
 import type { Backend, HighScore, Statistic } from './types';
 
 export function createFirestoreBackend(options: FirebaseOptions): Backend {
@@ -16,8 +15,16 @@ export function createFirestoreBackend(options: FirebaseOptions): Backend {
   return {
     highScores: (period) => scores(query(highscore, where('period', '==', period), ...best)),
     allTimeHigh: () => scores(query(highscore, ...best)),
-    saveHighScore: async (name, score) => {
-      await addDoc(highscore, { name, score, period: currentPeriod(), date: today() } satisfies HighScore);
+    saveHighScore: async (entry, id) => {
+      const ref = doc(highscore, id);
+      try {
+        await setDoc(ref, entry);
+      } catch (error) {
+        // Refused because an earlier attempt did arrive, and only its answer was lost?
+        if (!(await getDoc(ref)).exists()) {
+          throw error;
+        }
+      }
     },
     statistics: async () => {
       const snapshot = await getDocs(collection(db, 'statistics'));
