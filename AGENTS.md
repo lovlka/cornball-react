@@ -74,8 +74,9 @@ properties; do not introduce new colours or a second typeface without asking Vic
   the wave, the hat is thrown and straw rains over the table, then the dialog, where the score is
   counted up.
 - Celebration grows with how rare the moment is (`celebrate.ts`): a card that comes home glints,
-  a finished row glints from end to end, its king throws sparks and the hat nods, a won game gets
-  the finale. Nothing bigger than the glint for a single card, and no fireworks.
+  a finished row glints from end to end and the hat nods, a won game gets the finale. Nothing
+  bigger than the glint for a single card, no sparks (Victor found a burst from the king odd) and
+  no fireworks.
 - A CSS animation that should end uses `backwards`, not `both` or `forwards`: a filled animation
   never leaves `document.getAnimations()`, which the e2e tests wait on.
 - The icons (`icon.tsx`) are line icons with round ends, stroke 2 on a 24 grid, to go with the

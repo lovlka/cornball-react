@@ -177,24 +177,23 @@ test('a win is saved to the high score list', async ({ page }) => {
   await expect(page.getByRole('dialog', { name: 'High scores' }).getByRole('cell', { name: 'Straw Hat' })).toHaveCount(2);
 });
 
-test('a finished row throws sparks and the hat nods, once', async ({ page }) => {
+test('a finished row glints from end to end and the hat nods, once', async ({ page }) => {
   await open(page, boards.oneMoveFromRow);
-  await expect(page.locator('.sparks')).toHaveCount(0);
+  const nods = () => page.locator('.hat').evaluate((hat) => hat.getAnimations().length);
   await page.getByRole('button', { name: 'King of hearts' }).dblclick();
-  await expect(page.locator('.sparks i')).toHaveCount(16);
-  await expect.poll(() => page.locator('.hat').evaluate((hat) => hat.getAnimations().length)).toBe(1);
-  // What flew is cleared away, and the next move finishes no row.
-  await expect(page.locator('.sparks')).toHaveCount(0);
-  await page.getByRole('button', { name: '4 of diamonds' }).dblclick();
+  await expect.poll(nods).toBe(1);
   await page.waitForFunction(() => document.getAnimations().length === 0);
-  await expect(page.locator('.sparks')).toHaveCount(0);
+  // The next move finishes no row.
+  await page.getByRole('button', { name: '4 of diamonds' }).dblclick();
+  expect(await nods()).toBe(0);
 });
 
 test('straw rains over a won game and is cleared away', async ({ page }) => {
   await open(page, boards.oneMoveFromWin);
   await page.getByRole('button', { name: 'King of clubs' }).dblclick();
   await expect(page.locator('.confetti i')).toHaveCount(120);
-  await expect(page.locator('.sparks')).toHaveCount(0);
+  // No glint on the gaps: it would light up their crosses.
+  expect(await page.locator('#deck .gap').evaluateAll((gaps) => gaps.reduce((sum, gap) => sum + gap.getAnimations({ subtree: true }).length, 0))).toBe(0);
   await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 15_000 });
 });
 

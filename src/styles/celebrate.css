@@ -1,5 +1,4 @@
-/* What flies when a row is finished or the game is won (see celebrate.ts). */
-.sparks,
+/* What rains over the table when the game is won (see celebrate.ts). */
 .confetti {
   position: fixed;
   inset: 0;
@@ -12,15 +11,7 @@
     display: block;
     will-change: transform;
   }
-}
 
-/* A spark is a star with four points. */
-.sparks i {
-  aspect-ratio: 1;
-  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
-}
-
-.confetti {
   .straw {
     top: 0;
     width: 0.22rem;

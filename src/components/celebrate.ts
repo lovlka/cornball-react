@@ -50,35 +50,6 @@ function layer(className: string, pieces: (layer: HTMLElement) => Animation[]) {
   void Promise.allSettled(pieces(element).map((animation) => animation.finished)).then(() => element.remove());
 }
 
-const SPARKS = 16;
-const SPARK_COLOURS = ['var(--straw)', 'var(--straw)', 'var(--straw-dark)', 'var(--paper)'] as const;
-
-/** A burst of sparks from a point on the screen, for the king that finishes a row. */
-export function sparks(x: number, y: number, delay: number) {
-  if (still()) {
-    return;
-  }
-  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-  layer('sparks', (element) => Array.from({ length: SPARKS }, (_, index) => {
-    const spark = document.createElement('i');
-    spark.style.left = `${x}px`;
-    spark.style.top = `${y}px`;
-    spark.style.width = `${between(0.7, 1.5)}rem`;
-    spark.style.background = pick(SPARK_COLOURS);
-    element.append(spark);
-    const angle = (index / SPARKS) * Math.PI * 2 + between(-0.2, 0.2);
-    const reach = between(4, 8.5) * rem;
-    const dx = Math.cos(angle) * reach;
-    const dy = Math.sin(angle) * reach;
-    const turn = between(-140, 140);
-    return spark.animate([
-      { transform: 'translate(-50%, -50%) scale(0)', opacity: 1 },
-      { transform: `translate(calc(-50% + ${dx * 0.75}px), calc(-50% + ${dy * 0.75}px)) rotate(${turn * 0.6}deg) scale(1)`, opacity: 1, offset: 0.4 },
-      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy + rem}px)) rotate(${turn}deg) scale(0)`, opacity: 0.6 }
-    ], { duration: between(650, 950), delay: delay + between(0, 90), easing: 'cubic-bezier(0.15, 0.7, 0.3, 1)', fill: 'backwards' });
-  }));
-}
-
 const CONFETTI = 120;
 /** Straw first: the hat is being thrown, and it sheds. */
 const CONFETTI_KINDS = [
@@ -103,10 +74,13 @@ export function confetti(delay: number) {
     const sway = between(-6, 6);
     const spin = between(-720, 720);
     const tumble = between(360, 1440);
-    return piece.animate([
+    const fall = piece.animate([
       { transform: `translate3d(0, -10vh, 0) rotate(${between(0, 360)}deg) rotateX(0deg)` },
       { transform: `translate3d(${sway}vw, 50vh, 0) rotate(${spin / 2}deg) rotateX(${tumble / 2}deg)`, offset: 0.5 },
       { transform: `translate3d(${drift}vw, 112vh, 0) rotate(${spin}deg) rotateX(${tumble}deg)` }
     ], { duration: between(2200, 3800), delay: delay + between(0, 1300), easing: 'cubic-bezier(0.3, 0.1, 0.7, 0.9)', fill: 'backwards' });
+    // A piece that has landed would jump back to the top of the screen, where it started.
+    fall.onfinish = () => piece.remove();
+    return fall;
   }));
 }
