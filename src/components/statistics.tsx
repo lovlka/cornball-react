@@ -48,7 +48,7 @@ export function Statistics({ onClose }: { onClose: () => void }) {
   const [statistics] = useState(() => backend.statistics().catch((): Statistic[] => []));
 
   return (
-    <Modal title={intl.formatMessage({ id: 'statistics.title' })} onClose={onClose}>
+    <Modal title={intl.formatMessage({ id: 'statistics.title' })} onClose={onClose} size="small">
       <Suspense fallback={<Loader />}>
         <table className="statistics">
           <tbody>

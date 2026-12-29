@@ -26,18 +26,20 @@ function Result({ highScores, onSaved }: { highScores: Promise<HighScore[]>; onS
 
   if (!qualifies(score, use(highScores))) {
     return (
-      <div className="cta">
+      <>
         <p><FormattedMessage id="gamewin.nohighscore" /></p>
-        <button type="button" className="primary" onClick={() => store.newGame()}>
-          <FormattedMessage id="game.playagain" />
-        </button>
-      </div>
+        <div className="actions">
+          <button type="button" className="primary" onClick={() => store.newGame()}>
+            <FormattedMessage id="game.playagain" />
+          </button>
+        </div>
+      </>
     );
   }
 
   return (
     <>
-      <FormattedMessage id="gamewin.highscore" />
+      <p><FormattedMessage id="gamewin.highscore" /></p>
       <form onSubmit={submit}>
         <input
           type="text"
@@ -63,8 +65,8 @@ export function GameWin({ onSaved }: { onSaved: () => void }) {
   const [highScores] = useState(() => backend.highScores(currentPeriod()).catch((): HighScore[] => []));
 
   return (
-    <Modal title={intl.formatMessage({ id: 'gamewin.title' })} onClose={() => store.newGame()}>
-      <article className="center">
+    <Modal title={intl.formatMessage({ id: 'gamewin.title' })} onClose={() => store.newGame()} size="small" closeButton={false}>
+      <article>
         <p><FormattedMessage id="gamewin.description" /></p>
         <Summary countUp />
         <Suspense fallback={<Loader />}>

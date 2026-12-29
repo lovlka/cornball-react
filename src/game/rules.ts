@@ -131,6 +131,11 @@ export function evaluate(state: GameState): GameState {
   return { ...state, deck, score, placed, locked };
 }
 
+/** How many cards are in place in each row, from the top: twelve is a finished row. */
+export function placedInRows(deck: readonly Card[]): number[] {
+  return Array.from({ length: ROWS }, (_, row) => deck.slice(row * COLUMNS, (row + 1) * COLUMNS).filter((card) => card.roundPlaced !== null).length);
+}
+
 export function getStatus({ locked, placed, round, rounds }: GameState): GameStatus {
   if (locked < ROWS) {
     return 'playing';

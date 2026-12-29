@@ -12,15 +12,15 @@ export function NewGame({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Modal title={intl.formatMessage({ id: 'newgame.title' })} onClose={onClose}>
-      <article className="center">
+    <Modal title={intl.formatMessage({ id: 'newgame.title' })} onClose={onClose} size="small" closeButton={false}>
+      <article>
         <p><FormattedMessage id="newgame.description" /></p>
-        <div className="cta">
-          <button type="button" className="secondary" onClick={onClose}>
-            <FormattedMessage id="newgame.cancel" />
-          </button>
+        <div className="actions">
           <button type="button" className="primary" data-autofocus onClick={confirm}>
             <FormattedMessage id="newgame.confirm" />
+          </button>
+          <button type="button" className="secondary" onClick={onClose}>
+            <FormattedMessage id="newgame.cancel" />
           </button>
         </div>
       </article>

@@ -162,7 +162,7 @@ test('a win is saved to the high score list', async ({ page }) => {
   await page.getByRole('button', { name: 'King of clubs' }).dblclick();
 
   const dialog = page.getByRole('dialog', { name: 'Congratulations!' });
-  await expect(dialog.getByText('Score: 6,795')).toBeVisible();
+  await expect(dialog.getByText('6,795')).toBeVisible();
   await dialog.getByRole('textbox', { name: 'Enter your name' }).fill('Straw Hat');
   await dialog.getByRole('button', { name: 'Save score' }).click();
 

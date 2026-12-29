@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { boards, gameFrom } from './fixtures.ts';
-import { findCards, findGap, getCardScore, getStatus, isCorrectGap, legalMoves } from './rules.ts';
+import { findCards, findGap, getCardScore, getStatus, isCorrectGap, legalMoves, placedInRows } from './rules.ts';
 import { parseBoard } from './text.ts';
 
 const open = parseBoard(boards.open);
@@ -86,6 +86,13 @@ describe('evaluate', () => {
   it('counts gaps behind a king or another gap as locked', () => {
     expect(gameFrom(boards.solved).locked).toBe(4);
     expect(gameFrom(boards.oneMoveFromWin).locked).toBe(3);
+  });
+});
+
+describe('placedInRows', () => {
+  it('counts the cards in place row by row', () => {
+    expect(placedInRows(gameFrom(boards.open).deck)).toEqual([0, 1, 11, 0]);
+    expect(placedInRows(gameFrom(boards.solved).deck)).toEqual([12, 12, 12, 12]);
   });
 });
 
