@@ -1,0 +1,28 @@
+/* What rains over the table when the game is won (see celebrate.ts). */
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  overflow: hidden;
+  pointer-events: none;
+
+  i {
+    position: absolute;
+    display: block;
+    will-change: transform;
+  }
+
+  .straw {
+    top: 0;
+    width: 0.22rem;
+    height: 1.5rem;
+    border-radius: 0.1rem;
+  }
+
+  .bit {
+    top: 0;
+    width: 0.65rem;
+    height: 0.45rem;
+    border-radius: 0.08rem;
+  }
+}

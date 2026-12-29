@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useGame, useGameStore } from '../game/context';
 import { COLUMNS, findCards, getStatus, isCorrectGap, isGap, isLockedGap } from '../game/rules';
-import type { Card } from '../game/types';
+import type { Card, GameState } from '../game/types';
+import { confetti, still, useFinishedRow } from './celebrate';
 import { images, preloadImages } from './deck-images';
 import { FINALE_CARD_MS, FINALE_ROW_MS, FINALE_WAVE_MS } from './finale';
 import { Loader } from './loader';
@@ -72,10 +73,32 @@ function useFinale(board: RefObject<HTMLElement | null>, won: boolean) {
       return;
     }
     Array.from(container.children).forEach((element, index) => {
+      // Only the cards: on a gap the glint would light up its cross.
+      if (!element.classList.contains('card')) {
+        return;
+      }
       const delay = Math.floor(index / COLUMNS) * FINALE_ROW_MS + (index % COLUMNS) * FINALE_CARD_MS;
       element.animate(GLINT, { pseudoElement: '::before', duration: 600, delay, easing: 'ease-out', fill: 'backwards' });
     });
+    confetti(FINALE_WAVE_MS);
   }, [board, won]);
+}
+
+/**
+ * A finished row, the two to the king: the glint runs along the row up to the king, which
+ * glints for coming home (see useHomecoming). The last row of a won game is left to the finale.
+ */
+function useRowDone(board: RefObject<HTMLElement | null>, game: GameState, won: boolean) {
+  useFinishedRow(game, (row) => {
+    const container = board.current;
+    if (won || !container || still()) {
+      return;
+    }
+    const cards = Array.from(container.children).slice(row * COLUMNS, row * COLUMNS + COLUMNS - 1);
+    cards.slice(0, -1).forEach((element, column) => {
+      element.animate(GLINT, { pseudoElement: '::before', duration: 600, delay: 250 + column * 40, easing: 'ease-out', fill: 'backwards' });
+    });
+  });
 }
 
 interface CardProps {
@@ -216,6 +239,7 @@ export function Board() {
 
   useFlip(board, deck, release, !loading, dragging);
   useFinale(board, won);
+  useRowDone(board, game, won);
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 

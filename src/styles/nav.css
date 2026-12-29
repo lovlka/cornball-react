@@ -16,6 +16,10 @@ main > nav {
     height: auto;
     filter: drop-shadow(0 2px 2px rgb(0 0 0 / 30%));
     rotate: -6deg;
+
+    /* Above the cards, for when it is thrown out over the table (see hat.tsx). */
+    position: relative;
+    z-index: 150;
   }
 
   ul {
