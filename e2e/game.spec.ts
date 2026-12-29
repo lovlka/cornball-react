@@ -188,6 +188,15 @@ test('a finished row glints from end to end and the hat nods, once', async ({ pa
   expect(await nods()).toBe(0);
 });
 
+test('the round-over dialog waits for the glint of a row that the last move finished', async ({ page }) => {
+  await open(page, boards.oneMoveFromRowAndStuck);
+  await page.getByRole('button', { name: 'King of hearts' }).dblclick();
+  await expect.poll(() => page.locator('#deck .card').first().evaluate((card) => card.getAnimations({ subtree: true }).length)).toBe(1);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: 'End of round 1' })).toBeVisible();
+  expect(await page.locator('#deck .card').first().evaluate((card) => card.getAnimations({ subtree: true }).length)).toBe(0);
+});
+
 test('straw rains over a won game and is cleared away', async ({ page }) => {
   await open(page, boards.oneMoveFromWin);
   await page.getByRole('button', { name: 'King of clubs' }).dblclick();

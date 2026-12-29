@@ -9,3 +9,5 @@ export const FINALE_WAVE_MS = ROWS * FINALE_ROW_MS + 300;
 export const CELEBRATION_MS = FINALE_WAVE_MS + 1700;
 /** When the glint along a finished row reaches its king, counted from the move that finished it. */
 export const ROW_DONE_MS = 250 + 11 * 40 + 120;
+/** When a finished row has had its glint and the hat has nodded: a dialog that the same move brings up waits this long. */
+export const ROW_CELEBRATION_MS = ROW_DONE_MS + 700;
