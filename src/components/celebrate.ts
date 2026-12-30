@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { placedInRows } from '../game/rules';
 import type { GameState } from '../game/types';
+import { ROW_CELEBRATION_MS } from './finale';
 
 /** The cards of a finished row: the two to the king. */
 const ROW = 12;
@@ -31,6 +32,28 @@ export function useFinishedRow({ deck, moves }: GameState, onFinish: (row: numbe
       });
     }
   }, [deck, moves]);
+}
+
+/**
+ * True while a row that the last move finished is being celebrated. A dialog that the same move
+ * brings up (round over, game over) waits for it, so that it does not cover the glint.
+ */
+export function useRowCelebration({ deck, moves }: GameState): boolean {
+  const [seen, setSeen] = useState(() => ({ deck, moves, rows: placedInRows(deck) }));
+  const [celebrating, setCelebrating] = useState(false);
+  if (seen.deck !== deck) {
+    const rows = placedInRows(deck);
+    setSeen({ deck, moves, rows });
+    setCelebrating(!still() && moves === seen.moves + 1 && rows.some((placed, row) => placed === ROW && seen.rows[row]! < ROW));
+  }
+  useEffect(() => {
+    if (!celebrating) {
+      return;
+    }
+    const timer = setTimeout(() => setCelebrating(false), ROW_CELEBRATION_MS);
+    return () => clearTimeout(timer);
+  }, [celebrating]);
+  return celebrating;
 }
 
 function between(low: number, high: number): number {
