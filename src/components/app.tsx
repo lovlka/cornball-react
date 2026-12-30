@@ -6,6 +6,7 @@ import { useGame } from '../game/context';
 import { getStatus } from '../game/rules';
 import { About } from './about';
 import { Board } from './board';
+import { useRowCelebration } from './celebrate';
 import { CELEBRATION_MS } from './finale';
 import { GameOver } from './gameover';
 import { GameWin } from './gamewin';
@@ -30,7 +31,9 @@ function AfterCelebration({ children }: { children: ReactNode }) {
 
 export function App() {
   const intl = useIntl();
-  const status = getStatus(useGame());
+  const game = useGame();
+  const status = getStatus(game);
+  const rowDone = useRowCelebration(game);
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const [topScore, setTopScore] = useState(loadTopScore);
   const close = () => setDialog(null);
@@ -50,8 +53,8 @@ export function App() {
       <Nav topScore={topScore} onOpen={setDialog} />
       <Board />
       {status === 'won' && <AfterCelebration><GameWin onSaved={() => setTopScore(loadTopScore())} /></AfterCelebration>}
-      {status === 'lost' && <GameOver />}
-      {status === 'roundOver' && <RoundOver />}
+      {status === 'lost' && !rowDone && <GameOver />}
+      {status === 'roundOver' && !rowDone && <RoundOver />}
       {dialog === 'highscore' && <HighScore onClose={close} />}
       {dialog === 'statistics' && <Statistics onClose={close} />}
       {dialog === 'about' && <About onClose={close} />}

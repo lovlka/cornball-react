@@ -125,6 +125,8 @@ npm run screenshot -- --out shot.png     # see "Looking at the game"
 Without a `.env` the game stores scores in localStorage, so playing locally never touches the
 production high score list or counters. Do not add the production Firebase keys to a local `.env`.
 
+- Sentry and Google Analytics are loaded on cornball.se only (`index.html`), so previews and local
+  runs report nothing.
 - `?seed=<n>` deals a fixed game.
 - `?board=oneMoveFromWin` (or `oneMoveFromRow`, or any other name in `fixtures.ts`) opens on a prepared position; on
   the dev server, and anywhere with `?debug`. The quickest way to see the win: open that and
