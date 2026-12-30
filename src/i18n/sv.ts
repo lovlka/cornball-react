@@ -41,6 +41,7 @@ const sv: Messages = {
   'highscore.title': 'Topplista',
   'highscore.empty': 'Inga poäng den här månaden än.',
   'highscore.none': 'Inga poäng än.',
+  'highscore.unavailable': 'Topplistan går inte att hämta. Kontrollera din uppkoppling och försök igen.',
   'highscore.alltime': 'Genom tiderna',
   'highscore.month': '{month}',
   'highscore.previous': 'Föregående månad',
@@ -48,6 +49,7 @@ const sv: Messages = {
 
   'statistics.title': 'Statistik',
   'statistics.empty': 'Inga avslutade spel än.',
+  'statistics.unavailable': 'Statistiken går inte att hämta. Kontrollera din uppkoppling och försök igen.',
   'statistics.gamesPlayed': 'Spelade spel',
   'statistics.gamesLost': 'Förlorade spel',
   'statistics.gamesWonRound': 'Vinst i omgång {round, number}',
@@ -61,6 +63,7 @@ const sv: Messages = {
   'gamewin.title': 'Grattis!',
   'gamewin.description': 'Du har lagt samtliga kort på rätt plats och slutfört Lantisen!',
   'gamewin.highscore': 'Du kom in på topplistan! Skriv in ditt namn för att spara din poäng.',
+  'gamewin.unavailable': 'Topplistan går inte att nå just nu. Skriv in ditt namn, så skickas din poäng när du är uppkopplad igen.',
   'gamewin.nohighscore': 'Tyvärr kom du inte in på topplistan den här gången.',
   'gamewin.placeholder': 'Ange ditt namn',
   'gamewin.submit': 'Spara poäng'

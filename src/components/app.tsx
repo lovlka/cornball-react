@@ -38,6 +38,15 @@ export function App() {
   const [topScore, setTopScore] = useState(loadTopScore);
   const close = () => setDialog(null);
 
+  // Scores that were saved without a connection leave at the start or as soon as there is one.
+  useEffect(() => {
+    const showTopScore = () => setTopScore(loadTopScore());
+    const online = () => void backend.sendWaiting().then(showTopScore);
+    void backend.sendWaiting().then((sent) => sent && showTopScore());
+    window.addEventListener('online', online);
+    return () => window.removeEventListener('online', online);
+  }, []);
+
   return (
     <main>
       <title>{intl.formatMessage({ id: 'main.title' })}</title>

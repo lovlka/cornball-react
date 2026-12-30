@@ -39,6 +39,7 @@ const en = {
   'highscore.title': 'High scores',
   'highscore.empty': 'No scores yet this month.',
   'highscore.none': 'No scores yet.',
+  'highscore.unavailable': 'The high scores can\'t be loaded. Check your connection and try again.',
   'highscore.alltime': 'All time',
   'highscore.month': '{month}',
   'highscore.previous': 'Previous month',
@@ -46,6 +47,7 @@ const en = {
 
   'statistics.title': 'Statistics',
   'statistics.empty': 'No finished games yet.',
+  'statistics.unavailable': 'The statistics can\'t be loaded. Check your connection and try again.',
   'statistics.gamesPlayed': 'Games played',
   'statistics.gamesLost': 'Games lost',
   'statistics.gamesWonRound': 'Win in round {round, number}',
@@ -59,6 +61,7 @@ const en = {
   'gamewin.title': 'Congratulations!',
   'gamewin.description': 'You put all cards in the right place and finished The Cornball!',
   'gamewin.highscore': 'You made it to the high score list! Enter your name to send your score.',
+  'gamewin.unavailable': 'The high score list can\'t be reached right now. Enter your name, and your score is sent when you are back online.',
   'gamewin.nohighscore': 'Unfortunately you did not get a high score this time.',
   'gamewin.placeholder': 'Enter your name',
   'gamewin.submit': 'Save score'

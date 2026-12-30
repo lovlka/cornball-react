@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createLocalBackend } from './local';
-import { addMonths, currentPeriod } from './period';
+import { addMonths, currentPeriod, today } from './period';
 
 describe('periods', () => {
   it('steps across year boundaries', () => {
@@ -17,7 +17,7 @@ describe('local backend', () => {
   it('keeps the ten best scores, best first', async () => {
     const backend = createLocalBackend();
     for (let score = 1; score <= 12; score += 1) {
-      await backend.saveHighScore(`player ${score}`, score * 100);
+      await backend.saveHighScore({ name: `player ${score}`, score: score * 100, date: today(), period: currentPeriod() }, `id ${score}`);
     }
     const scores = await backend.highScores(currentPeriod());
     expect(scores.map((item) => item.score)).toEqual([1200, 1100, 1000, 900, 800, 700, 600, 500, 400, 300]);

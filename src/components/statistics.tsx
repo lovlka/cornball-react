@@ -29,8 +29,8 @@ function Label({ name }: { name: string }) {
   return <FormattedMessage id={name === 'gamesLost' ? 'statistics.gamesLost' : 'statistics.gamesPlayed'} />;
 }
 
-function Rows({ statistics }: { statistics: Promise<Statistic[]> }) {
-  const rows = summarize(use(statistics));
+function Rows({ statistics }: { statistics: Statistic[] }) {
+  const rows = summarize(statistics);
   if (rows[0]!.value === 0) {
     return <tr className="empty"><td colSpan={3}><FormattedMessage id="statistics.empty" /></td></tr>;
   }
@@ -43,18 +43,29 @@ function Rows({ statistics }: { statistics: Promise<Statistic[]> }) {
   ));
 }
 
+/** The table, or a line that says so when the statistics could not be loaded. */
+function Table({ statistics }: { statistics: Promise<Statistic[] | undefined> }) {
+  const loaded = use(statistics);
+  if (!loaded) {
+    return <p><FormattedMessage id="statistics.unavailable" /></p>;
+  }
+  return (
+    <table className="statistics">
+      <tbody>
+        <Rows statistics={loaded} />
+      </tbody>
+    </table>
+  );
+}
+
 export function Statistics({ onClose }: { onClose: () => void }) {
   const intl = useIntl();
-  const [statistics] = useState(() => backend.statistics().catch((): Statistic[] => []));
+  const [statistics] = useState(() => backend.statistics().catch(() => undefined));
 
   return (
     <Modal title={intl.formatMessage({ id: 'statistics.title' })} onClose={onClose} size="small">
       <Suspense fallback={<Loader />}>
-        <table className="statistics">
-          <tbody>
-            <Rows statistics={statistics} />
-          </tbody>
-        </table>
+        <Table statistics={statistics} />
       </Suspense>
     </Modal>
   );
